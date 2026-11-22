@@ -1,114 +1,83 @@
-import { CITIES_COVERAGE } from '../../data/mockLandingData';
+import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="w-full bg-surface border-t-[1.5px] border-outline">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-4 p-8 border-b md:border-b-0 lg:border-r-[1.5px] border-outline flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <div className="font-headline font-bold text-lg uppercase tracking-tight text-on-surface">
-              [CLIPPER // HUB.v2]
-            </div>
-            <p className="font-mono text-xs text-on-surface-variant leading-relaxed max-w-sm">
-              Arquitetura operacional de alta precisão para barbearias metropolitanas. Despacho dinâmico de
-              horários e sincronização milimétrica de demanda.
-            </p>
+    <footer className="w-full bg-surface-container-low border-t border-outline py-12">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="md:col-span-1 flex flex-col gap-2.5">
+          <div className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary">
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
           </div>
-          <div className="p-3 bg-surface-variant border border-outline space-y-2">
-            <div className="flex items-center justify-between font-mono text-[11px]">
-              <span className="text-on-surface-variant">SISTEMA DISPATCH:</span>
-              <span className="font-bold text-live flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-live" />
-                ONLINE 99.98%
-              </span>
-            </div>
-            <div className="flex items-center justify-between font-mono text-[11px]">
-              <span className="text-on-surface-variant">PROTOCOLO:</span>
-              <span className="font-bold text-on-surface">SLOT-SYNC v2.4</span>
-            </div>
-          </div>
+          <p className="text-xs text-on-surface-variant leading-relaxed">
+            Agendamento inteligente e descoberta de barbearias artesanais em tempo real.
+          </p>
         </div>
 
-        <div className="lg:col-span-3 p-8 border-b md:border-b-0 md:border-r-[1.5px] border-outline">
-          <div className="font-mono text-xs font-bold uppercase tracking-widest text-on-surface mb-4">
-            [ REDE &amp; CIDADES ]
-          </div>
-          <ul className="space-y-2.5 font-mono text-xs text-on-surface-variant">
-            {CITIES_COVERAGE.map((item) => (
-              <li key={item.city} className="flex items-center justify-between">
-                <span>{item.city}</span>
-                <span className="text-on-surface font-semibold">{item.slots} slots</span>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-2.5">
+          <span className="text-xs font-semibold text-on-surface uppercase tracking-wider">
+            Clientes
+          </span>
+          <a
+            href="#barbearias"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Explorar Barbearias
+          </a>
+          <Link
+            to="/radar"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Radar Ao Vivo
+          </Link>
+          <a
+            href="#como-funciona"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Como Funciona
+          </a>
         </div>
 
-        <div className="lg:col-span-3 p-8 border-b lg:border-b-0 lg:border-r-[1.5px] border-outline">
-          <div className="font-mono text-xs font-bold uppercase tracking-widest text-on-surface mb-4">
-            [ TECNOLOGIA &amp; API ]
-          </div>
-          <ul className="space-y-2.5 font-mono text-xs text-on-surface-variant">
-            <li>
-              <a href="#motor" className="hover:text-primary transition-colors">
-                Documentação API REST ↗
-              </a>
-            </li>
-            <li>
-              <a href="#motor" className="hover:text-primary transition-colors">
-                Webhooks de Concorrência
-              </a>
-            </li>
-            <li>
-              <a href="#motor" className="hover:text-primary transition-colors">
-                SDK Node / Python / Go
-              </a>
-            </li>
-            <li>
-              <a href="#radar" className="hover:text-primary transition-colors">
-                Telemetria de Disponibilidade
-              </a>
-            </li>
-            <li>
-              <a href="#parceiros" className="hover:text-primary transition-colors">
-                Criptografia Zero-Knowledge
-              </a>
-            </li>
-          </ul>
+        <div className="flex flex-col gap-2.5">
+          <span className="text-xs font-semibold text-on-surface uppercase tracking-wider">
+            Barbearias
+          </span>
+          <Link
+            to="/para-barbearias"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Para Barbearias
+          </Link>
+          <Link
+            to="/b2b"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Painel B2B
+          </Link>
+          <Link
+            to="/register"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Cadastrar Estúdio
+          </Link>
         </div>
 
-        <div className="lg:col-span-2 p-8 flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <div className="font-mono text-xs font-bold uppercase tracking-widest text-on-surface mb-4">
-              [ COMPLIANCE ]
-            </div>
-            <ul className="space-y-2 font-mono text-xs text-on-surface-variant">
-              <li>
-                <a href="#parceiros" className="hover:text-on-surface transition-colors">
-                  Termos de Uso
-                </a>
-              </li>
-              <li>
-                <a href="#parceiros" className="hover:text-on-surface transition-colors">
-                  LGPD &amp; Dados
-                </a>
-              </li>
-              <li>
-                <a href="#parceiros" className="hover:text-on-surface transition-colors">
-                  Contrato SLA 99.9%
-                </a>
-              </li>
-              <li>
-                <a href="#parceiros" className="hover:text-on-surface transition-colors">
-                  Status SOC-2
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div className="font-mono text-[10px] text-on-surface-variant border-t border-outline-variant pt-4">
-            © 2026 CLIPPER TECH LTD.
-            <br />
-            PRECISION SCHEDULING INFRA.
-          </div>
+        <div className="flex flex-col gap-2.5">
+          <span className="text-xs font-semibold text-on-surface uppercase tracking-wider">
+            Sobre
+          </span>
+          <a
+            href="#como-funciona"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Nossa Missão
+          </a>
+          <Link
+            to="/login"
+            className="text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            Acessar Conta
+          </Link>
         </div>
       </div>
     </footer>

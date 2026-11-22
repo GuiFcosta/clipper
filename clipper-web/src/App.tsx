@@ -4,6 +4,7 @@ import { useAuth } from './contexts/AuthContext';
 import { B2BDashboardPage } from './pages/B2BDashboardPage';
 import { BarbershopDetailPage } from './pages/BarbershopDetailPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { ForBarbershopsPage } from './pages/ForBarbershopsPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyAppointmentsPage } from './pages/MyAppointmentsPage';
@@ -56,6 +57,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/radar" element={<RadarPage />} />
+      <Route path="/para-barbearias" element={<ForBarbershopsPage />} />
       <Route path="/barbearia/:id" element={<BarbershopDetailPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/login" element={<LoginPage />} />
