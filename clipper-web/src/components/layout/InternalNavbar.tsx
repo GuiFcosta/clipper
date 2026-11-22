@@ -1,49 +1,49 @@
-import { User } from 'lucide-react';
+import { ArrowUpRight, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface InternalNavbarProps {
-  activeTab?: 'radar' | 'barbearias' | 'agendamentos' | 'favoritos';
+  activeTab?: 'radar' | 'agendamentos' | 'b2b' | 'barbearias';
 }
 
-export function InternalNavbar({ activeTab = 'barbearias' }: InternalNavbarProps) {
+export function InternalNavbar({ activeTab = 'radar' }: InternalNavbarProps) {
   const { isAuthenticated, user } = useAuth();
 
-  const navItems: { id: InternalNavbarProps['activeTab']; label: string; to: string }[] = [
-    { id: 'radar', label: 'RADAR AO VIVO', to: '/radar' },
-    { id: 'barbearias', label: 'BARBEARIAS', to: '/barbearia/grid-lab-01' },
-    { id: 'agendamentos', label: 'MEUS AGENDAMENTOS', to: '/meus-agendamentos' },
-    { id: 'favoritos', label: 'PAINEL B2B', to: '/b2b' },
+  const navItems: { id: 'radar' | 'agendamentos' | 'b2b'; label: string; to: string }[] = [
+    { id: 'radar', label: 'Radar Ao Vivo', to: '/radar' },
+    { id: 'agendamentos', label: 'Meus Agendamentos', to: '/meus-agendamentos' },
+    { id: 'b2b', label: 'Painel B2B', to: '/b2b' },
   ];
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-white border-b-[1.5px] border-on-surface">
-      <div className="h-16 max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between gap-4">
+    <header className="fixed top-0 left-0 w-full z-50 bg-surface-paper/90 backdrop-blur-xl border-b border-outline">
+      <div className="h-16 max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="w-3 h-3 bg-primary border-[1.5px] border-on-surface block" />
-            <span className="font-headline font-bold text-lg tracking-tighter uppercase text-on-surface">
-              CLIPPER<span className="text-primary">//</span>HUB.v2
-            </span>
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary tracking-tight"
+          >
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
           </Link>
 
-          <div className="hidden xl:flex items-center gap-2 px-2.5 py-1 bg-surface-variant border-[1.5px] border-on-surface font-mono text-[11px] font-bold tracking-tight">
-            <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
-            <span className="text-on-surface">84 UNIDADES ONLINE</span>
+          <div className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low border border-outline text-xs font-medium text-on-surface-variant">
+            <span className="w-1.5 h-1.5 rounded-full bg-live animate-pulse" />
+            <span>84 espaços online</span>
           </div>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-1 font-mono text-xs tracking-wider">
+        <nav className="hidden lg:flex items-center gap-1">
           {navItems.map((item) => {
             const isActive = item.id === activeTab;
             return (
               <Link
                 key={item.id}
                 to={item.to}
-                className={`px-3 py-2 transition-colors uppercase ${
+                className={`px-3.5 py-2 rounded-lg text-sm transition-colors ${
                   isActive
-                    ? 'bg-on-surface text-white font-bold'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-variant'
+                    ? 'bg-surface-container font-semibold text-primary'
+                    : 'font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low'
                 }`}
               >
                 {item.label}
@@ -53,27 +53,25 @@ export function InternalNavbar({ activeTab = 'barbearias' }: InternalNavbarProps
         </nav>
 
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 border-[1.5px] border-on-surface font-mono text-xs font-bold bg-white text-on-surface">
-            <span className="w-1.5 h-1.5 bg-on-surface rounded-full" />
-            <span>
-              [{isAuthenticated && user ? user.fullName.toUpperCase() : 'GUILHERME B.'} • SP]
-            </span>
-          </div>
-
-          <a
-            href="#grade-horarios"
-            className="flex items-center gap-1.5 bg-primary text-on-primary border-[1.5px] border-on-surface px-4 py-2 font-headline font-bold text-xs uppercase tracking-wider hover:bg-on-surface hover:text-white transition-all shadow-[2px_2px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          <Link
+            to="/radar"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-accent text-on-accent px-4 py-2 rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"
           >
-            <span>AGENDAR RÁPIDO</span>
-            <span>↗</span>
-          </a>
+            <span>Agendar horário</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
 
           <Link
-            to={isAuthenticated ? '/dashboard' : '/login'}
-            title={isAuthenticated ? 'Dashboard' : 'Entrar'}
-            className="w-8 h-8 rounded-full bg-primary flex items-center justify-center border-[1.5px] border-on-surface hover:opacity-90 transition-opacity"
+            to={isAuthenticated ? '/meus-agendamentos' : '/login'}
+            title={isAuthenticated && user ? user.fullName : 'Entrar'}
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline hover:bg-surface-container transition-colors"
           >
-            <User className="w-4 h-4 text-white" />
+            <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center">
+              <User className="w-3.5 h-3.5" />
+            </span>
+            <span className="hidden md:inline text-xs font-medium text-on-surface">
+              {isAuthenticated && user ? user.fullName.split(' ')[0] : 'Entrar'}
+            </span>
           </Link>
         </div>
       </div>

@@ -1,7 +1,8 @@
-import { Clock, Crosshair, Navigation, Scissors } from 'lucide-react';
+import { ArrowRight, Clock, Crosshair, Minus, Plus, Scissors, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
+import { MAP_BACKGROUND_URL } from '../data/mockLandingData';
 import { RADAR_BARBERSHOPS, type RadarBarbershop } from '../data/mockRadarData';
 import type { CheckoutBookingState } from '../types/booking';
 
@@ -49,10 +50,10 @@ export function RadarPage() {
       shopAddress: `${shop.neighborhood}, São Paulo - SP`,
       barberName: shop.featuredBarber,
       barberInitials: shop.barberInitials?.[0] ?? 'MB',
-      barberBench: 'BANCADA #01',
+      barberBench: 'Bancada #01',
       barberRating: String(shop.rating),
       barberCutsCount: Number(shop.reviewsCount.replace('.', '')),
-      dateLabel: 'HOJE • QUI 19 NOV',
+      dateLabel: 'Hoje',
       startTime: time,
       endTime: time,
       totalDuration: 45,
@@ -67,90 +68,63 @@ export function RadarPage() {
       <InternalNavbar activeTab="radar" />
 
       <main className="w-full pt-16 flex-1 flex flex-col">
-        {/* 1. BARRA TÉCNICA DE FILTROS SUPERIOR */}
-        <section className="w-full bg-white border-b-[1.5px] border-on-surface">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-on-surface">
-            {/* Célula 1: Local & Raio */}
-            <div className="lg:col-span-3 p-3.5 flex flex-col justify-between bg-white hover:bg-surface-container-low transition-colors">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold tracking-widest text-on-surface-variant uppercase">
-                  <Crosshair className="w-3.5 h-3.5 text-primary" />
-                  LOCAL &amp; RAIO
-                </span>
+        {/* Top Sober Filter Bar */}
+        <section className="w-full bg-surface-paper border-b border-outline">
+          <div className="max-w-[1520px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Location & Radius */}
+              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline text-xs">
+                <Crosshair className="w-4 h-4 text-accent shrink-0" />
+                <span className="font-medium text-on-surface">Pinheiros, São Paulo</span>
                 <button
                   type="button"
                   onClick={() => setRadiusKm((r) => (r === 3 ? 5 : 3))}
-                  className="px-1.5 py-0.5 bg-surface-container-high text-on-surface border-[1.5px] border-on-surface font-mono text-[10px] font-bold hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-md bg-surface-paper border border-outline font-semibold text-on-surface hover:border-primary/40 transition-colors cursor-pointer"
                 >
-                  [GPS: {radiusKm}km]
+                  {radiusKm} km
                 </button>
               </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-headline font-bold text-xs uppercase tracking-tight truncate text-on-surface">
-                  Pinheiros, São Paulo
-                </span>
-                <span className="text-[10px] font-mono text-on-surface-variant shrink-0">
-                  ±15m prec.
-                </span>
-              </div>
-            </div>
 
-            {/* Célula 2: Serviço Desejado */}
-            <div className="lg:col-span-3 p-3.5 flex flex-col justify-between bg-white hover:bg-surface-container-low transition-colors">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold tracking-widest text-on-surface-variant uppercase">
-                  <Scissors className="w-3.5 h-3.5" />
-                  SERVIÇO DESEJADO
-                </span>
-                <span className="font-mono text-[10px] text-on-surface-variant">AUTO-MATCH</span>
+              {/* Service */}
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline text-xs">
+                <Scissors className="w-4 h-4 text-on-surface-variant shrink-0" />
+                <select
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
+                  className="bg-transparent font-medium text-on-surface focus:outline-none cursor-pointer"
+                >
+                  <option>Corte + Barba [45 min]</option>
+                  <option>Corte Masculino Fade [30 min]</option>
+                  <option>Barba Terapia com Toalha [30 min]</option>
+                  <option>Cabelo + Visagismo [50 min]</option>
+                </select>
               </div>
-              <select
-                value={selectedService}
-                onChange={(e) => setSelectedService(e.target.value)}
-                className="w-full bg-transparent font-headline font-bold text-xs uppercase cursor-pointer focus:outline-none text-on-surface"
+
+              {/* Live Only Toggle */}
+              <button
+                type="button"
+                onClick={() => setLiveOnly((v) => !v)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                  liveOnly
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface-container-low text-on-surface border-outline'
+                }`}
               >
-                <option>Corte + Barba [45 min]</option>
-                <option>Corte Masculino Fade [30 min]</option>
-                <option>Barba Terapia com Toalha [30 min]</option>
-                <option>Cabelo + Visagismo [50 min]</option>
-              </select>
-            </div>
+                <span
+                  className={`w-2 h-2 rounded-full ${liveOnly ? 'bg-live animate-pulse' : 'bg-slate-400'}`}
+                />
+                <span>{liveOnly ? 'Livre agora (< 60 min)' : 'Todos os horários'}</span>
+              </button>
 
-            {/* Célula 3: Disponibilidade Imediata */}
-            <button
-              type="button"
-              onClick={() => setLiveOnly((v) => !v)}
-              className="lg:col-span-2 p-3.5 flex flex-col justify-between bg-surface-container-low text-left cursor-pointer"
-            >
-              <div className="text-[10px] font-mono font-bold tracking-widest text-on-surface-variant uppercase mb-1">
-                JANELA TEMPORAL
-              </div>
-              <div className="flex items-center justify-between gap-2 w-full">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`w-2 h-2 rounded-full ${liveOnly ? 'bg-live animate-ping' : 'bg-slate-400'}`}
-                  />
-                  <span className="font-mono text-xs font-bold text-on-surface">
-                    {liveOnly ? 'LIVRE AGORA' : 'HOJE TODO'}
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 bg-on-surface text-white font-mono text-[10px] font-bold tracking-wider">
-                  &lt; 60 MIN
-                </span>
-              </div>
-            </button>
-
-            {/* Célula 4: Filtros Rápidos */}
-            <div className="lg:col-span-2 p-3.5 flex flex-col justify-between bg-white">
-              <div className="text-[10px] font-mono font-bold tracking-widest text-on-surface-variant uppercase mb-1.5">
-                FILTROS ATIVOS
-              </div>
-              <div className="flex flex-wrap gap-1.5">
+              {/* Quick Filter Pills */}
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFilterRating((v) => !v)}
-                  className={`px-2 py-0.5 border-[1.5px] border-on-surface font-mono text-[10px] font-bold cursor-pointer transition-colors ${
-                    filterRating ? 'bg-on-surface text-white' : 'bg-white hover:bg-surface-variant'
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                    filterRating
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-paper text-on-surface-variant border-outline hover:bg-surface-container-low'
                   }`}
                 >
                   ★ 4.95+
@@ -158,8 +132,10 @@ export function RadarPage() {
                 <button
                   type="button"
                   onClick={() => setFilterLate((v) => !v)}
-                  className={`px-2 py-0.5 border-[1.5px] border-on-surface font-mono text-[10px] font-bold cursor-pointer transition-colors ${
-                    filterLate ? 'bg-on-surface text-white' : 'bg-white hover:bg-surface-variant'
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                    filterLate
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-paper text-on-surface-variant border-outline hover:bg-surface-container-low'
                   }`}
                 >
                   Até 22h
@@ -167,8 +143,10 @@ export function RadarPage() {
                 <button
                   type="button"
                   onClick={() => setFilterPix((v) => !v)}
-                  className={`px-2 py-0.5 border-[1.5px] border-on-surface font-mono text-[10px] font-bold cursor-pointer transition-colors ${
-                    filterPix ? 'bg-on-surface text-white' : 'bg-white hover:bg-surface-variant'
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                    filterPix
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-paper text-on-surface-variant border-outline hover:bg-surface-container-low'
                   }`}
                 >
                   Pix 1-Click
@@ -176,604 +154,263 @@ export function RadarPage() {
               </div>
             </div>
 
-            {/* Célula 5: Ordenação & Telemetria */}
-            <div className="lg:col-span-2 p-3.5 flex flex-col justify-between bg-white">
-              <div className="flex items-center justify-between text-[10px] font-mono text-on-surface-variant uppercase mb-1">
-                <span>CLASSIFICAÇÃO</span>
-                <span className="text-live font-bold">{filteredShops.length} LOCAIS</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as 'slot' | 'distance' | 'rating')}
-                  className="bg-transparent font-bold text-on-surface focus:outline-none cursor-pointer text-xs"
-                >
-                  <option value="slot">Próximo Slot</option>
-                  <option value="distance">Menor Distância</option>
-                  <option value="rating">Melhor Nota</option>
-                </select>
-                <span className="text-[10px] font-mono bg-surface-container-high px-1.5 py-0.5 font-bold border-[1.5px] border-on-surface shrink-0">
-                  {totalOpenBenches} CADEIRAS
-                </span>
-              </div>
+            {/* Sort & Count */}
+            <div className="flex items-center gap-3 text-xs">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'slot' | 'distance' | 'rating')}
+                className="px-3 py-2 rounded-xl bg-surface-container-low border border-outline font-medium text-on-surface focus:outline-none cursor-pointer"
+              >
+                <option value="slot">Ordenar: Próximo horário</option>
+                <option value="distance">Ordenar: Mais próximo</option>
+                <option value="rating">Ordenar: Melhor avaliação</option>
+              </select>
+
+              <span className="text-on-surface-variant font-medium hidden sm:inline">
+                {filteredShops.length} espaços • {totalOpenBenches} cadeiras livres
+              </span>
             </div>
           </div>
         </section>
 
-        {/* 2. WORKSPACE PRINCIPAL DIVIDIDO (55% Feed / 45% Radar) */}
-        <section className="w-full grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-[calc(100vh-140px)]">
-          {/* COLUNA ESQUERDA: Feed de Barbearias */}
-          <div className="lg:col-span-7 bg-white border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-on-surface flex flex-col">
-            <div className="h-10 px-4 bg-surface-container-low border-b-[1.5px] border-on-surface flex items-center justify-between text-xs font-mono">
-              <div className="flex items-center gap-2 font-bold tracking-tight text-on-surface">
-                <span className="text-primary">■</span>
-                <span>BANCADAS COM SLOT IMEDIATO // PINHEIROS &amp; ADJACÊNCIAS</span>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-on-surface-variant font-bold">
-                <span className="w-2 h-2 rounded-full bg-live" />
-                <span>WEBSOCKET ATIVO [5ms]</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col divide-y-[1.5px] divide-on-surface">
-              {filteredShops.map((shop) => {
-                const isSelected = shop.id === activeShop.id;
-                return (
-                  <article
-                    key={shop.id}
-                    onClick={() => setSelectedShopId(shop.id)}
-                    className={`p-5 relative transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-surface-container-low/70 border-l-4 border-l-primary'
-                        : 'bg-white hover:bg-surface-container-low'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2 font-mono text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-on-surface bg-surface-container-low px-2 py-0.5 border-[1.5px] border-on-surface">
-                          {shop.hubCode}
-                        </span>
-                        <span className="text-on-surface-variant font-medium">
-                          {shop.neighborhood} • {shop.distanceLabel}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {isSelected && (
-                          <span className="bg-primary text-white font-bold text-[10px] px-2 py-0.5 tracking-wider">
-                            ATIVO NO RADAR
-                          </span>
-                        )}
-                        <span className="border-[1.5px] border-on-surface px-2 py-0.5 font-bold flex items-center gap-1 text-[11px] bg-white">
-                          ★ {shop.rating}{' '}
-                          <span className="text-on-surface-variant font-normal">
-                            ({shop.reviewsCount})
-                          </span>
-                        </span>
-                        <span
-                          className={`border-[1.5px] border-on-surface px-2 py-0.5 font-bold text-[11px] flex items-center gap-1 ${
-                            shop.isLastSpot
-                              ? 'bg-primary-container text-on-primary-container'
-                              : 'bg-surface-container-low text-live'
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              shop.isLastSpot ? 'bg-primary' : 'bg-live'
-                            }`}
-                          />
-                          {shop.availableBenches}/{shop.totalBenches}{' '}
-                          {shop.isLastSpot ? 'LIVRE [ÚLTIMA VAGA]' : 'LIVRES AGORA'}
-                        </span>
-                      </div>
+        {/* Split-Screen Workspace */}
+        <section className="w-full max-w-[1520px] mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+          {/* LEFT: Barbershops Feed */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {filteredShops.map((shop) => {
+              const isSelected = shop.id === activeShop.id;
+              return (
+                <article
+                  key={shop.id}
+                  onClick={() => setSelectedShopId(shop.id)}
+                  className={`bg-surface-paper rounded-2xl p-6 border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-accent shadow-[0_8px_28px_-4px_rgba(217,78,31,0.12)]'
+                      : 'border-outline shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] hover:border-primary/40'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+                    <div className="flex items-center gap-2 text-on-surface-variant">
+                      <span className="font-medium text-on-surface">{shop.neighborhood}</span>
+                      <span>•</span>
+                      <span>{shop.distanceLabel}</span>
                     </div>
 
-                    <div className="flex items-baseline justify-between gap-4 mb-1">
-                      <h2 className="font-headline font-bold text-xl tracking-tight uppercase text-on-surface">
-                        {shop.name}
-                      </h2>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface font-medium">
+                        <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                        {shop.rating} ({shop.reviewsCount})
+                      </span>
                       <span
-                        className={`font-mono text-xs font-bold tracking-wider shrink-0 ${
-                          isSelected ? 'text-primary' : 'text-on-surface-variant'
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          shop.isLastSpot
+                            ? 'bg-accent/10 text-accent'
+                            : 'bg-live/10 text-live'
                         }`}
                       >
-                        CHECK-IN ESTIMADO: {shop.estimatedCheckinMin} MIN
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            shop.isLastSpot ? 'bg-accent' : 'bg-live'
+                          }`}
+                        />
+                        {shop.availableBenches}/{shop.totalBenches}{' '}
+                        {shop.isLastSpot ? 'Última vaga' : 'livres agora'}
                       </span>
                     </div>
+                  </div>
 
-                    <p className="font-body text-xs text-on-surface-variant mb-4 leading-relaxed max-w-2xl">
-                      {shop.address}
-                    </p>
+                  <div className="flex items-baseline justify-between gap-4 mb-1.5">
+                    <h2 className="font-headline font-semibold text-xl text-primary">{shop.name}</h2>
+                    <span className="text-xs font-medium text-on-surface-variant shrink-0">
+                      ~{shop.estimatedCheckinMin} min até lá
+                    </span>
+                  </div>
 
-                    {/* Tabela de Preços */}
-                    <div
-                      className={`grid gap-2 p-2 bg-surface-container-low border-[1.5px] border-on-surface mb-4 font-mono text-xs ${
-                        shop.prices.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
-                      }`}
-                    >
-                      {shop.prices.map((p, idx) => (
-                        <div
-                          key={p.label}
-                          className={`flex flex-col ${
-                            idx === 1 && shop.prices.length === 3
-                              ? 'border-x-[1.5px] border-on-surface px-2'
-                              : idx === 1 && shop.prices.length === 2
-                                ? 'border-l-[1.5px] border-on-surface pl-2'
-                                : idx === 2
-                                  ? 'pl-1'
-                                  : ''
+                  <p className="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                    {shop.address}
+                  </p>
+
+                  {/* Pricing Strip */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-surface-container-low mb-4 text-xs">
+                    {shop.prices.map((p) => (
+                      <div key={p.label} className="flex flex-col">
+                        <span className="text-[11px] text-on-surface-variant font-medium">
+                          {p.label}
+                        </span>
+                        <span className="font-semibold text-on-surface mt-0.5">
+                          {p.price}{' '}
+                          <span className="font-normal text-on-surface-variant">{p.duration}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Slots */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant mb-2">
+                      <Clock className="w-3.5 h-3.5 text-accent" />
+                      <span>Horários disponíveis hoje</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {shop.slots.map((slot) => (
+                        <button
+                          key={slot.time}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleQuickSlotCheckout(shop, slot.time);
+                          }}
+                          className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                            slot.variant === 'primary' || slot.variant === 'last'
+                              ? 'bg-accent text-white hover:opacity-90'
+                              : 'bg-surface-container-low text-on-surface hover:bg-primary hover:text-white'
                           }`}
                         >
-                          <span
-                            className={`text-[10px] ${
-                              p.highlight ? 'text-primary font-bold' : 'text-on-surface-variant'
-                            }`}
-                          >
-                            {p.label}
-                          </span>
-                          <span className="font-bold text-on-surface">
-                            {p.price} <span className="font-normal text-[10px]">{p.duration}</span>
-                          </span>
-                        </div>
+                          {slot.time}
+                        </button>
                       ))}
                     </div>
+                  </div>
 
-                    {/* Slots Imediatos */}
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant mb-2">
-                        <span className="font-bold uppercase tracking-wider text-on-surface flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-primary" />
-                          {shop.slotsTitle}
-                        </span>
-                        {isSelected && (
-                          <span className="text-[10px] text-on-surface-variant">
-                            Trava garantida por 5 min após clique
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 font-mono">
-                        {shop.slots.map((slot) => (
-                          <button
-                            key={slot.time}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleQuickSlotCheckout(shop, slot.time);
-                            }}
-                            className={`px-3 py-1.5 font-bold text-xs border-[1.5px] border-on-surface transition-all cursor-pointer flex items-center gap-1.5 ${
-                              slot.variant === 'primary' || slot.variant === 'last'
-                                ? 'bg-primary text-white shadow-[2px_2px_0px_#090D16] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none'
-                                : slot.variant === 'live'
-                                  ? 'bg-live text-white shadow-[2px_2px_0px_#090D16] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none'
-                                  : 'bg-white text-on-surface hover:bg-on-surface hover:text-white'
-                            }`}
-                          >
-                            <span>{slot.time}</span>
-                            {slot.barberTag && (
-                              <span className="text-[10px] opacity-90">{slot.barberTag}</span>
-                            )}
-                          </button>
-                        ))}
-                        {shop.extraSlotsLabel && (
-                          <Link
-                            to={`/barbearia/${shop.id}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="px-2.5 py-1.5 text-[11px] font-mono text-on-surface-variant hover:text-on-surface border-[1.5px] border-transparent hover:border-on-surface"
-                          >
-                            {shop.extraSlotsLabel}
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Rodapé do Card */}
-                    <div className="pt-3 border-t-[1.5px] border-on-surface/40 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        {shop.barberInitials && (
-                          <div className="flex -space-x-1.5">
-                            {shop.barberInitials.map((ini) => (
-                              <span
-                                key={ini}
-                                className="w-6 h-6 rounded-full bg-on-surface text-white text-[10px] font-mono font-bold flex items-center justify-center border-[1.5px] border-white"
-                              >
-                                {ini}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <span className="text-[11px] font-mono text-on-surface-variant">
-                          {shop.footerNote}
-                        </span>
-                      </div>
-
-                      <Link
-                        to={`/barbearia/${shop.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="px-3 py-1.5 bg-white border-[1.5px] border-on-surface text-xs font-mono font-bold hover:bg-on-surface hover:text-white transition-colors flex items-center gap-1 shadow-[1.5px_1.5px_0px_#090D16]"
-                      >
-                        VER BANCADAS &amp; BARBEIROS →
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                  {/* Footer */}
+                  <div className="pt-3 border-t border-outline flex items-center justify-between gap-2 text-xs">
+                    <span className="text-on-surface-variant">{shop.footerNote}</span>
+                    <Link
+                      to={`/barbearia/${shop.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1"
+                    >
+                      <span>Ver profissionais e grade</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          {/* COLUNA DIREITA: Mapa de Radar Urbano Interativo */}
-          <div className="lg:col-span-5 bg-surface-container-low relative flex flex-col justify-between overflow-hidden min-h-[540px] lg:sticky lg:top-16 lg:h-[calc(100vh-140px)]">
-            {/* Telemetria Flutuante Superior */}
-            <div className="z-20 w-full p-4 pointer-events-none">
-              <div className="bg-white/95 backdrop-blur-sm border-[1.5px] border-on-surface p-2.5 flex items-center justify-between font-mono text-xs shadow-[2px_2px_0px_#090D16] pointer-events-auto">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-live animate-pulse" />
-                  <span className="font-bold tracking-tight text-on-surface">
-                    RADAR_SYNC // LIVE WEBSOCKET
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 text-[11px] text-on-surface-variant">
-                  <span>PING 11ms</span>
-                  <span className="hidden sm:inline">LAT: -23.5614° | LNG: -46.6912°</span>
-                </div>
-              </div>
-            </div>
-
-            {/* MAPA VETORIAL NEO-BRUTALISTA */}
-            <div className="absolute inset-0 w-full h-full z-0 overflow-hidden select-none">
-              <svg
-                className="w-full h-full transition-transform duration-300"
-                style={{ transform: `scale(${mapZoom})` }}
-                preserveAspectRatio="xMidYMid slice"
-                viewBox="0 0 800 900"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <pattern height="40" id="archGrid" patternUnits="userSpaceOnUse" width="40">
-                    <path
-                      d="M 40 0 L 0 0 0 40"
-                      fill="none"
-                      stroke="#090D16"
-                      strokeOpacity="0.08"
-                      strokeWidth="0.5"
-                    />
-                    <circle cx="0" cy="0" fill="#090D16" fillOpacity="0.2" r="1.5" />
-                  </pattern>
-                  <radialGradient cx="50%" cy="50%" id="radarSweep" r="50%">
-                    <stop offset="0%" stopColor="#FF4D00" stopOpacity="0.15" />
-                    <stop offset="60%" stopColor="#FF4D00" stopOpacity="0.04" />
-                    <stop offset="100%" stopColor="#FF4D00" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-
-                <rect fill="#F8FAFC" height="100%" width="100%" />
-                <rect fill="url(#archGrid)" height="100%" width="100%" />
-
-                {/* Círculos de Alcance */}
-                <circle
-                  cx="360"
-                  cy="460"
-                  fill="none"
-                  r="120"
-                  stroke="#090D16"
-                  strokeDasharray="4 4"
-                  strokeOpacity="0.3"
-                  strokeWidth="1"
-                />
-                <text
-                  fill="#090D16"
-                  fillOpacity="0.4"
-                  fontFamily="'JetBrains Mono', monospace"
-                  fontSize="9"
-                  fontWeight="700"
-                  x="365"
-                  y="345"
+          {/* RIGHT: Interactive Google-Maps-Style Frame */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20 h-[540px] lg:h-[calc(100vh-140px)]">
+            <div className="relative w-full h-full rounded-2xl bg-surface-paper p-2 border border-outline shadow-[0_8px_28px_-4px_rgba(25,31,40,0.06)] overflow-hidden">
+              <div className="relative w-full h-full rounded-xl bg-surface-container overflow-hidden">
+                <div
+                  className="absolute inset-0 w-full h-full transition-transform duration-300"
+                  style={{ transform: `scale(${mapZoom})` }}
                 >
-                  RAIO 1.0 KM
-                </text>
-                <circle
-                  cx="360"
-                  cy="460"
-                  fill="none"
-                  r="230"
-                  stroke="#090D16"
-                  strokeDasharray="6 6"
-                  strokeOpacity="0.25"
-                  strokeWidth="1"
-                />
-                <text
-                  fill="#090D16"
-                  fillOpacity="0.4"
-                  fontFamily="'JetBrains Mono', monospace"
-                  fontSize="9"
-                  fontWeight="700"
-                  x="365"
-                  y="235"
-                >
-                  RAIO 2.0 KM
-                </text>
-                <circle
-                  cx="360"
-                  cy="460"
-                  fill="none"
-                  r="340"
-                  stroke="#090D16"
-                  strokeOpacity="0.2"
-                  strokeWidth="1.5"
-                />
-                <text
-                  fill="#090D16"
-                  fillOpacity="0.4"
-                  fontFamily="'JetBrains Mono', monospace"
-                  fontSize="9"
-                  fontWeight="700"
-                  x="365"
-                  y="125"
-                >
-                  RAIO {radiusKm}.0 KM (LIMITE BUSCA)
-                </text>
-
-                <circle cx="360" cy="460" fill="url(#radarSweep)" r="85" />
-
-                {/* Vias Principais */}
-                <path
-                  d="M 80 -50 L 140 300 L 190 600 L 220 950"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.12"
-                  strokeWidth="8"
-                />
-                <path
-                  d="M 120 720 L 380 430 L 680 180"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.75"
-                  strokeWidth="5"
-                />
-                <text
-                  fill="#090D16"
-                  fillOpacity="0.7"
-                  fontFamily="'JetBrains Mono', monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                  transform="rotate(-48 230 605)"
-                  x="230"
-                  y="605"
-                >
-                  AV. BRIG. FARIA LIMA
-                </text>
-                <path
-                  d="M 280 880 L 460 410 L 610 80"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.7"
-                  strokeWidth="4.5"
-                />
-                <path
-                  d="M 330 700 L 420 450 L 510 250"
-                  fill="none"
-                  stroke="#FF4D00"
-                  strokeOpacity="0.85"
-                  strokeWidth="3"
-                />
-                <text
-                  fill="#FF4D00"
-                  fontFamily="'JetBrains Mono', monospace"
-                  fontSize="9"
-                  fontWeight="700"
-                  transform="rotate(-68 440 400)"
-                  x="440"
-                  y="400"
-                >
-                  R. DOS PINHEIROS
-                </text>
-                <path
-                  d="M 430 220 L 760 350"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.5"
-                  strokeWidth="3"
-                />
-                <path
-                  d="M 220 280 L 340 180 L 420 120"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.5"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M 290 680 L 560 760"
-                  fill="none"
-                  stroke="#090D16"
-                  strokeOpacity="0.5"
-                  strokeWidth="3"
-                />
-
-                {/* Pin do Usuário */}
-                <g transform="translate(360, 460)">
-                  <circle cx="0" cy="0" fill="#090D16" r="14" />
-                  <circle cx="0" cy="0" fill="#FFFFFF" r="5" />
-                  <circle cx="0" cy="0" fill="#FF4D00" r="2" />
-                  <rect fill="#090D16" height="18" width="76" x="-38" y="18" />
-                  <text
-                    fill="#FFFFFF"
-                    fontFamily="'JetBrains Mono', monospace"
-                    fontSize="9"
-                    fontWeight="700"
-                    textAnchor="middle"
-                    x="0"
-                    y="30"
+                  <div
+                    className="absolute inset-0 w-full h-full bg-cover bg-center opacity-40"
+                    style={{ backgroundImage: `url('${MAP_BACKGROUND_URL}')` }}
+                  />
+                  <svg
+                    className="w-full h-full opacity-70"
+                    preserveAspectRatio="xMidYMid slice"
+                    viewBox="0 0 800 900"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
-                    VOCÊ AQUI
-                  </text>
-                </g>
+                    <path d="M 120 720 L 380 430 L 680 180" fill="none" stroke="white" strokeWidth="10" />
+                    <path d="M 280 880 L 460 410 L 610 80" fill="none" stroke="white" strokeWidth="8" />
+                    <path d="M 330 700 L 420 450 L 510 250" fill="none" stroke="white" strokeWidth="6" />
+                    <path d="M 430 220 L 760 350" fill="none" stroke="white" strokeWidth="6" />
+                    <path d="M 220 280 L 340 180 L 420 120" fill="none" stroke="white" strokeWidth="5" />
+                    <path d="M 290 680 L 560 760" fill="none" stroke="white" strokeWidth="6" />
 
-                {/* Pins das Barbearias */}
-                {filteredShops.map((shop) => {
-                  const isActive = shop.id === activeShop.id;
-                  return (
-                    <g
-                      key={shop.id}
-                      transform={`translate(${shop.mapCoords.x}, ${shop.mapCoords.y})`}
-                      onClick={() => setSelectedShopId(shop.id)}
-                      className="cursor-pointer"
-                    >
-                      <line
-                        stroke={isActive ? '#FF4D00' : '#090D16'}
-                        strokeWidth={isActive ? '2.5' : '1.5'}
-                        x1="0"
-                        x2="0"
-                        y1="0"
-                        y2={isActive ? '-30' : '-20'}
-                      />
-                      {isActive && (
-                        <circle
-                          cx="0"
-                          cy="0"
-                          fill="#FF4D00"
-                          r="6"
-                          stroke="#090D16"
-                          strokeWidth="1.5"
-                        />
-                      )}
-                      <rect
-                        fill={isActive ? '#FF4D00' : '#FFFFFF'}
-                        height={isActive ? '24' : '20'}
-                        stroke="#090D16"
-                        strokeWidth="1.5"
-                        width="116"
-                        x="-58"
-                        y={isActive ? '-52' : '-38'}
-                      />
-                      {!isActive && (
-                        <rect
-                          fill={shop.isLastSpot ? '#FF4D00' : '#10B981'}
-                          height="14"
-                          width="6"
-                          x="-55"
-                          y="-35"
-                        />
-                      )}
-                      <text
-                        fill={isActive ? '#FFFFFF' : '#090D16'}
-                        fontFamily="'Space Grotesk', sans-serif"
-                        fontSize={isActive ? '10.5' : '9.5'}
-                        fontWeight="700"
-                        textAnchor="middle"
-                        x={isActive ? '0' : '3'}
-                        y={isActive ? '-36' : '-24'}
-                      >
-                        {shop.pinLabel}
-                      </text>
+                    {/* User Location */}
+                    <g transform="translate(360, 460)">
+                      <circle cx="0" cy="0" fill="#191F28" fillOpacity="0.12" r="24" />
+                      <circle cx="0" cy="0" fill="#191F28" r="7" stroke="#FFFFFF" strokeWidth="2.5" />
                     </g>
-                  );
-                })}
-              </svg>
+                  </svg>
 
-              {/* Popover Flutuante sobre o Pin Selecionado */}
-              <div className="absolute left-1/2 top-[44%] -translate-x-1/2 sm:translate-x-0 sm:left-[30%] z-20 w-72 bg-white border-[1.5px] border-on-surface p-3.5 shadow-[4px_4px_0px_#090D16]">
-                <div className="flex items-center justify-between font-mono text-[10px] text-on-surface-variant mb-1">
-                  <span className="flex items-center gap-1 font-bold text-primary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    UNIDADE SELECIONADA
+                  {/* Map Pins */}
+                  {filteredShops.map((shop) => {
+                    const isActive = shop.id === activeShop.id;
+                    const leftPct = `${Math.round((shop.mapCoords.x / 800) * 100)}%`;
+                    const topPct = `${Math.round((shop.mapCoords.y / 900) * 100)}%`;
+
+                    return (
+                      <button
+                        key={shop.id}
+                        type="button"
+                        onClick={() => setSelectedShopId(shop.id)}
+                        style={{ left: leftPct, top: topPct }}
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                          isActive
+                            ? 'z-20 bg-accent text-white shadow-md scale-105'
+                            : 'z-10 bg-surface-paper text-on-surface border border-outline shadow-sm hover:bg-primary hover:text-white'
+                        }`}
+                      >
+                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        <span>
+                          {shop.name.split(' ')[0]} • {shop.slots[0]?.time}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Top-left floating pill */}
+                <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-paper/95 backdrop-blur-md border border-outline shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
+                  <span className="text-xs font-medium text-on-surface">
+                    Mapa ao vivo • Raio {radiusKm} km
                   </span>
-                  <span className="font-bold text-on-surface">{activeShop.hubCode}</span>
                 </div>
-                <div className="font-headline font-bold text-sm uppercase text-on-surface mb-0.5">
-                  {activeShop.name}
-                </div>
-                <div className="font-mono text-xs text-on-surface-variant mb-3">
-                  {activeShop.featuredBarber} • {activeShop.featuredSpecialty}
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t-[1.5px] border-on-surface/30">
-                  <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-live">
-                    <span className="w-2 h-2 rounded-full bg-live" />
-                    <span>{activeShop.slots[0]?.time} LIVRE</span>
+
+                {/* Bottom-left Preview Card */}
+                <div className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3.5 shadow-lg">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <div>
+                      <div className="font-headline font-semibold text-sm text-primary">
+                        {activeShop.name}
+                      </div>
+                      <div className="text-xs text-on-surface-variant">
+                        {activeShop.featuredBarber} • {activeShop.featuredSpecialty}
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-on-surface">
+                      <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                      {activeShop.rating}
+                    </span>
                   </div>
-                  <Link
-                    to={`/barbearia/${activeShop.id}`}
-                    className="px-2.5 py-1 bg-on-surface text-white font-mono text-[11px] font-bold border-[1.5px] border-on-surface hover:bg-primary transition-colors flex items-center gap-1"
+
+                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-outline">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-live">
+                      <span className="w-1.5 h-1.5 rounded-full bg-live" />
+                      Livre às {activeShop.slots[0]?.time}
+                    </span>
+                    <Link
+                      to={`/barbearia/${activeShop.id}`}
+                      className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90 transition-opacity inline-flex items-center gap-1"
+                    >
+                      <span>Reservar</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Zoom Controls */}
+                <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
+                  <button
+                    type="button"
+                    aria-label="Aumentar zoom"
+                    onClick={() => setMapZoom((z) => Math.min(1.3, Number((z + 0.1).toFixed(2))))}
+                    className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
                   >
-                    TRAVAR CADEIRA ↗
-                  </Link>
+                    <Plus className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Diminuir zoom"
+                    onClick={() => setMapZoom((z) => Math.max(0.9, Number((z - 0.1).toFixed(2))))}
+                    className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
                 </div>
-              </div>
-            </div>
-
-            {/* Controles e Legenda Flutuantes */}
-            <div className="z-20 p-4 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-3 pointer-events-none">
-              <div className="bg-white/95 backdrop-blur-sm border-[1.5px] border-on-surface p-2.5 font-mono text-[11px] flex flex-col gap-1.5 shadow-[2px_2px_0px_#090D16] pointer-events-auto max-w-xs">
-                <div className="font-bold text-on-surface border-b-[1.5px] border-on-surface/30 pb-1 mb-0.5 flex justify-between gap-4">
-                  <span>LEGENDA TELEMETRIA</span>
-                  <span className="text-on-surface-variant">SÃO PAULO [OESTE]</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 bg-primary border-[1.5px] border-on-surface shrink-0" />
-                  <span className="text-on-surface">Barbearia Selecionada</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 bg-white border-[1.5px] border-on-surface shrink-0" />
-                  <span className="text-on-surface-variant">Bancadas Livres (&lt;60m)</span>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] text-on-surface-variant pt-1 border-t-[1.5px] border-on-surface/20">
-                  <span className="w-2 h-2 rounded-full bg-live shrink-0" />
-                  <span>Sincronia automática a cada 5s</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 pointer-events-auto self-end">
-                <button
-                  type="button"
-                  onClick={() => setMapZoom((z) => Math.min(1.4, Number((z + 0.15).toFixed(2))))}
-                  className="w-8 h-8 bg-white border-[1.5px] border-on-surface font-mono font-bold text-sm flex items-center justify-center hover:bg-on-surface hover:text-white shadow-[2px_2px_0px_#090D16] transition-all cursor-pointer"
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
-                  className="w-8 h-8 bg-white border-[1.5px] border-on-surface font-mono font-bold text-sm flex items-center justify-center hover:bg-on-surface hover:text-white shadow-[2px_2px_0px_#090D16] transition-all cursor-pointer"
-                >
-                  −
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMapZoom(1)}
-                  className="h-8 px-2.5 bg-white border-[1.5px] border-on-surface font-mono text-xs font-bold flex items-center gap-1.5 hover:bg-on-surface hover:text-white shadow-[2px_2px_0px_#090D16] transition-all cursor-pointer"
-                >
-                  <Navigation className="w-3.5 h-3.5 text-primary" />
-                  <span>CENTRALIZAR GPS</span>
-                </button>
               </div>
             </div>
           </div>
         </section>
-
-        {/* 3. BARRA INFERIOR DE STATUS TÉCNICO */}
-        <footer className="w-full bg-surface-container-low border-t-[1.5px] border-on-surface px-4 py-2.5 flex flex-wrap items-center justify-between gap-y-2 text-[11px] font-mono text-on-surface-variant">
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-1.5 text-on-surface font-bold">
-              <span className="text-primary font-bold">[CLIPPER OS // RADAR CORE]</span>
-              <span>ALGORITMO PREDITIVO DE OCUPAÇÃO: ZERO_OVERBOOKING</span>
-            </div>
-            <span className="hidden md:inline text-on-surface">•</span>
-            <div className="flex items-center gap-1">
-              <span>VARREDURA:</span>
-              <span className="text-on-surface font-bold">RAIO {radiusKm}.000M</span>
-            </div>
-            <span className="hidden md:inline text-on-surface">•</span>
-            <div className="flex items-center gap-1">
-              <span>ZONA:</span>
-              <span className="text-on-surface font-bold">SÃO PAULO [OESTE &amp; SUL]</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-live font-bold">● SLOT BUFFER: 100% GARANTIDO</span>
-            <span className="px-2 py-0.5 bg-white border-[1.5px] border-on-surface font-bold text-on-surface">
-              VERSÃO: v2.4.1
-            </span>
-          </div>
-        </footer>
       </main>
     </div>
   );

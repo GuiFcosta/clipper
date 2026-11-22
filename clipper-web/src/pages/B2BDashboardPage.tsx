@@ -36,7 +36,6 @@ interface B2BServiceConfig {
   duration: string;
   buffer: string;
   price: string;
-  barbers: string;
   active: boolean;
 }
 
@@ -52,86 +51,86 @@ const INITIAL_RESERVATIONS: B2BReservation[] = [
   {
     id: 'res-1',
     code: '#CLP-8930',
-    bench: 'BANCADA #01',
+    bench: 'Bancada #01',
     barberName: 'Mestre Diego R.',
     clientName: 'Rafael Mendes',
     visitsLabel: '6 visitas',
-    timeRange: '14:30 → 15:05',
+    timeRange: '14:30 – 15:05',
     durationMin: 35,
-    services: 'Corte Fade [30m]',
+    services: 'Corte Fade (30m)',
     price: 85,
-    paymentNote: 'PAGO (PIX)',
+    paymentNote: 'Pago (Pix)',
     status: 'in_chair',
   },
   {
     id: 'res-2',
     code: '#CLP-8942',
-    bench: 'BANCADA #01',
+    bench: 'Bancada #01',
     barberName: 'Mestre Diego R.',
     clientName: 'Guilherme B.',
-    visitsLabel: '14 visitas • Cliente VIP',
-    timeRange: '15:15 → 16:05',
+    visitsLabel: '14 visitas • VIP',
+    timeRange: '15:15 – 16:05',
     durationMin: 50,
-    services: 'Corte Clássico / Fade [30m] + Barboterapia [20m]',
+    services: 'Corte Clássico + Barboterapia',
     price: 140,
-    paymentNote: 'Pagar na Barbearia',
+    paymentNote: 'Na barbearia',
     clientNote: 'Degradê baixo na 0.5 mantendo volume natural em cima.',
     status: 'confirmed',
   },
   {
     id: 'res-3',
     code: '#CLP-8951',
-    bench: 'BANCADA #02',
+    bench: 'Bancada #02',
     barberName: 'Lucas "Navalha"',
     clientName: 'Thiago Alves',
     visitsLabel: '3 visitas',
-    timeRange: '15:45 → 16:20',
+    timeRange: '15:45 – 16:20',
     durationMin: 35,
-    services: 'Corte Freestyle + Linhas [35m]',
+    services: 'Corte Freestyle + Linhas (35m)',
     price: 80,
-    paymentNote: 'Pagar na Barbearia',
+    paymentNote: 'Na barbearia',
     status: 'confirmed',
   },
   {
     id: 'res-4',
     code: '#CLP-8948',
-    bench: 'BANCADA #03',
+    bench: 'Bancada #03',
     barberName: 'Alex Silva',
     clientName: 'Pedro Henrique',
     visitsLabel: '9 visitas',
-    timeRange: '14:45 → 15:30',
+    timeRange: '14:45 – 15:30',
     durationMin: 45,
-    services: 'Barboterapia Real & Vapor [45m]',
+    services: 'Barboterapia Real & Vapor (45m)',
     price: 65,
-    paymentNote: 'PAGO (PIX)',
+    paymentNote: 'Pago (Pix)',
     status: 'in_chair',
   },
   {
     id: 'res-5',
     code: '#CLP-8960',
-    bench: 'BANCADA #03',
+    bench: 'Bancada #03',
     barberName: 'Alex Silva',
     clientName: 'Marcelo Lima',
     visitsLabel: '5 visitas',
-    timeRange: '16:00 → 16:45',
+    timeRange: '16:00 – 16:45',
     durationMin: 45,
-    services: 'Corte Clássico na Tesoura [45m]',
+    services: 'Corte Clássico na Tesoura (45m)',
     price: 90,
-    paymentNote: 'Cartão Salvo',
+    paymentNote: 'Cartão salvo',
     status: 'confirmed',
   },
   {
     id: 'res-6',
     code: '#CLP-8974',
-    bench: 'BANCADA #04',
+    bench: 'Bancada #04',
     barberName: 'Renan Costa',
     clientName: 'André Silva',
     visitsLabel: '2 visitas',
-    timeRange: '16:00 → 16:45',
+    timeRange: '16:00 – 16:45',
     durationMin: 45,
     services: 'Combo Executivo Completo',
     price: 150,
-    paymentNote: 'Pagar na Barbearia',
+    paymentNote: 'Na barbearia',
     status: 'confirmed',
   },
 ];
@@ -139,41 +138,41 @@ const INITIAL_RESERVATIONS: B2BReservation[] = [
 const INITIAL_BARBERS: B2BBarberConfig[] = [
   {
     id: 'b1',
-    bench: 'BANCADA #01',
+    bench: 'Bancada #01',
     name: 'Mestre Diego R.',
-    schedule: 'SEG–SÁB • 09:00–20:00',
+    schedule: 'Seg–Sáb • 09:00–20:00',
     rating: '4.99',
-    commission: '50% COMISSÃO',
+    commission: '50% comissão',
     tags: ['Fade', 'Visagismo'],
     online: true,
   },
   {
     id: 'b2',
-    bench: 'BANCADA #02',
+    bench: 'Bancada #02',
     name: 'Lucas "Navalha"',
-    schedule: 'TER–SÁB • 10:00–21:00',
+    schedule: 'Ter–Sáb • 10:00–21:00',
     rating: '4.95',
-    commission: '45% COMISSÃO',
+    commission: '45% comissão',
     tags: ['Mullet', 'Freestyle'],
     online: true,
   },
   {
     id: 'b3',
-    bench: 'BANCADA #03',
+    bench: 'Bancada #03',
     name: 'Alex Silva',
-    schedule: 'SEG–SEX • 09:00–19:00',
+    schedule: 'Seg–Sex • 09:00–19:00',
     rating: '4.97',
-    commission: '50% COMISSÃO',
+    commission: '50% comissão',
     tags: ['Barboterapia', 'Clássico'],
     online: true,
   },
   {
     id: 'b4',
-    bench: 'BANCADA #04',
+    bench: 'Bancada #04',
     name: 'Renan Costa',
-    schedule: 'QUA–DOM • 11:00–20:00',
+    schedule: 'Qua–Dom • 11:00–20:00',
     rating: '4.92',
-    commission: '45% COMISSÃO',
+    commission: '45% comissão',
     tags: ['Combo', 'Degradê'],
     online: false,
   },
@@ -183,46 +182,41 @@ const INITIAL_SERVICES: B2BServiceConfig[] = [
   {
     id: 's1',
     name: 'Corte Clássico / Fade de Precisão',
-    duration: '30 MIN',
-    buffer: '+5 MIN',
+    duration: '30 min',
+    buffer: '+5 min',
     price: 'R$ 85,00',
-    barbers: 'Todos (4)',
     active: true,
   },
   {
     id: 's2',
     name: 'Barboterapia & Toalha Quente',
-    duration: '20 MIN',
-    buffer: '+5 MIN',
+    duration: '20 min',
+    buffer: '+5 min',
     price: 'R$ 55,00',
-    barbers: 'Diego, Alex',
     active: true,
   },
   {
     id: 's3',
     name: 'Combo Executivo (Corte + Barba)',
-    duration: '50 MIN',
-    buffer: '+5 MIN',
+    duration: '50 min',
+    buffer: '+5 min',
     price: 'R$ 140,00',
-    barbers: 'Todos (4)',
     active: true,
   },
   {
     id: 's4',
     name: 'Acabamento / Pezinho & Sobrancelha',
-    duration: '15 MIN',
-    buffer: '+0 MIN',
+    duration: '15 min',
+    buffer: '+0 min',
     price: 'R$ 35,00',
-    barbers: 'Todos (4)',
     active: true,
   },
   {
     id: 's5',
     name: 'Platinado / Freestyle Artístico',
-    duration: '90 MIN',
-    buffer: '+10 MIN',
+    duration: '90 min',
+    buffer: '+10 min',
     price: 'R$ 220,00',
-    barbers: 'Lucas',
     active: true,
   },
 ];
@@ -230,23 +224,23 @@ const INITIAL_SERVICES: B2BServiceConfig[] = [
 const INITIAL_TIMEBLOCKS: B2BTimeBlock[] = [
   {
     id: 'tb-1',
-    target: 'RENAN COSTA',
+    target: 'Renan Costa',
     windowLabel: '15:00–16:00',
-    reason: 'ALMOÇO & HIGIENIZAÇÃO',
+    reason: 'Almoço & Higienização',
     recurringLabel: 'Recorrente',
   },
   {
     id: 'tb-2',
-    target: 'MESTRE DIEGO R.',
+    target: 'Mestre Diego R.',
     windowLabel: '12:00–13:00',
-    reason: 'ALMOÇO',
+    reason: 'Almoço',
     recurringLabel: 'Concluído',
   },
   {
     id: 'tb-3',
-    target: 'TODA A UNIDADE',
-    windowLabel: 'DOM 22 NOV • 08:00–11:00',
-    reason: 'MANUTENÇÃO ELÉTRICA',
+    target: 'Toda a Unidade',
+    windowLabel: 'Dom 22 Nov • 08:00–11:00',
+    reason: 'Manutenção Elétrica',
     recurringLabel: 'Agendado',
   },
 ];
@@ -254,7 +248,7 @@ const INITIAL_TIMEBLOCKS: B2BTimeBlock[] = [
 export function B2BDashboardPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<'schedule' | 'team'>('schedule');
-  const [viewMode, setViewMode] = useState<'DIA' | 'SEMANA' | 'LISTA'>('DIA');
+  const [viewMode, setViewMode] = useState<'Dia' | 'Semana' | 'Lista'>('Dia');
 
   const [reservations, setReservations] = useState<B2BReservation[]>(INITIAL_RESERVATIONS);
   const [selectedResId, setSelectedResId] = useState<string>('res-2');
@@ -264,9 +258,8 @@ export function B2BDashboardPage() {
   const [services, setServices] = useState<B2BServiceConfig[]>(INITIAL_SERVICES);
   const [timeBlocks, setTimeBlocks] = useState<B2BTimeBlock[]>(INITIAL_TIMEBLOCKS);
 
-  // New TimeBlock form
   const [tbTarget, setTbTarget] = useState('Renan Costa (Bancada #04)');
-  const [tbReason, setTbReason] = useState('ALMOÇO');
+  const [tbReason, setTbReason] = useState('Almoço');
   const [tbStart, setTbStart] = useState('15:00');
   const [tbEnd, setTbEnd] = useState('16:00');
 
@@ -299,10 +292,10 @@ export function B2BDashboardPage() {
     e.preventDefault();
     const newBlock: B2BTimeBlock = {
       id: `tb-${Date.now()}`,
-      target: tbTarget.split('(')[0].trim().toUpperCase(),
+      target: tbTarget.split('(')[0].trim(),
       windowLabel: `${tbStart}–${tbEnd}`,
       reason: tbReason,
-      recurringLabel: 'Ativo Agora',
+      recurringLabel: 'Ativo agora',
     };
     setTimeBlocks((prev) => [newBlock, ...prev]);
   }
@@ -312,200 +305,145 @@ export function B2BDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-variant text-on-surface flex flex-col">
-      {/* TOP BRAND STATUS BAR */}
-      <header className="w-full bg-white border-b-[1.5px] border-on-surface px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30">
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
+      {/* Top Bar */}
+      <header className="w-full bg-surface-paper border-b border-outline px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-30">
         <div className="flex items-center gap-4">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 bg-primary" />
-            <span className="font-headline font-bold text-base tracking-tight">
-              CLIPPER <span className="text-slate-500 font-mono text-sm">//</span> B2B OS
-            </span>
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary tracking-tight"
+          >
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
+            <span className="text-xs font-medium text-on-surface-variant ml-1">Estúdio</span>
           </Link>
-          <span className="font-mono text-xs px-2 py-0.5 bg-surface-variant border-[1.5px] border-on-surface text-slate-600 uppercase font-bold tracking-wider">
-            v2.4.9 PRO
-          </span>
-          <div className="hidden sm:flex items-center gap-2 bg-white px-2.5 py-1 border-[1.5px] border-on-surface">
+
+          <div className="hidden sm:flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-xl border border-outline text-xs">
             <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
-            <span className="font-mono text-xs font-bold uppercase tracking-wider">
-              GRID // BARBER LAB 01
-            </span>
-            <span className="font-mono text-[11px] text-slate-500">(PINHEIROS, SP)</span>
+            <span className="font-medium text-primary">The Mayfair Atelier</span>
+            <span className="text-on-surface-variant">(Jardins, SP)</span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center gap-2 bg-white px-2.5 py-1 border-[1.5px] border-on-surface font-mono text-[11px]">
-            <span className="text-slate-500 uppercase">RADAR PÚBLICO:</span>
-            <span className="font-bold text-live flex items-center gap-1">● VISÍVEL AO VIVO</span>
-          </div>
-          <div className="hidden md:flex items-center gap-2 bg-white px-2.5 py-1 border-[1.5px] border-on-surface font-mono text-[11px]">
-            <span className="text-slate-500 uppercase">SOCKET:</span>
-            <span className="font-bold text-on-surface">8ms</span>
-          </div>
           <Link
             to="/meus-agendamentos"
-            className="px-2.5 py-1 border-[1.5px] border-on-surface bg-white hover:bg-surface-variant font-mono text-xs font-bold uppercase"
+            className="px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline hover:bg-surface-container text-xs font-medium text-on-surface transition-colors"
           >
-            PAINEL CLIENTE
+            Área do Cliente
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
-            className="px-2.5 py-1 border-[1.5px] border-on-surface bg-on-surface text-white hover:bg-primary font-mono text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>SAIR</span>
+            <span>Sair</span>
           </button>
         </div>
       </header>
 
-      {/* MAIN SYSTEM VIEWPORT CONTAINER */}
+      {/* Main Viewport */}
       <div className="flex-1 flex flex-col lg:flex-row">
-        {/* 1. LEFT PERSISTENT ARCHITECTURAL SIDEBAR */}
-        <aside className="w-full lg:w-60 bg-white border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-on-surface flex flex-col justify-between shrink-0">
-          <div>
-            <div className="p-3.5 border-b-[1.5px] border-on-surface bg-surface-variant">
-              <div className="font-mono text-[10px] uppercase text-slate-500 font-bold tracking-wider mb-1">
-                ESTÚDIO ATIVO • {user?.fullName ?? 'DONO B2B'}
+        {/* Left Sidebar */}
+        <aside className="w-full lg:w-64 bg-surface-paper border-b lg:border-b-0 lg:border-r border-outline flex flex-col justify-between shrink-0 p-4 gap-6">
+          <div className="space-y-6">
+            <div className="p-3.5 rounded-xl bg-surface-container-low border border-outline">
+              <div className="text-[11px] font-medium text-on-surface-variant">
+                Gestão • {user?.fullName ?? 'Proprietário'}
               </div>
-              <div className="font-headline font-bold text-sm tracking-tight leading-snug">
-                GRID // BARBER LAB 01
+              <div className="font-headline font-semibold text-sm text-primary mt-0.5">
+                The Mayfair Atelier
               </div>
-              <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                4 Bancadas • Pinheiros
-              </div>
+              <div className="text-xs text-on-surface-variant mt-0.5">4 cadeiras • Jardins</div>
             </div>
 
-            <nav className="py-2">
-              <div className="px-3 py-1 font-mono text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                OPERAÇÃO DE SALÃO
-              </div>
-
+            <nav className="space-y-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('schedule')}
-                className={`w-full flex items-center justify-between px-3 py-2.5 font-mono text-xs transition-colors cursor-pointer my-1 ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'schedule'
-                    ? 'bg-on-surface text-white font-bold border-l-4 border-primary'
-                    : 'text-on-surface hover:bg-surface-variant font-medium'
+                    ? 'bg-primary text-white'
+                    : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                 }`}
               >
-                <span className="flex items-center gap-2">
-                  <span className={activeTab === 'schedule' ? 'text-primary' : 'text-slate-400'}>
-                    ●
-                  </span>
-                  <span>Agenda &amp; Bancadas</span>
-                </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 bg-primary text-white font-bold">
-                  AO VIVO
-                </span>
+                <span>Agenda ao vivo</span>
+                <span className="w-2 h-2 rounded-full bg-live" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('team')}
-                className={`w-full flex items-center justify-between px-3 py-2.5 font-mono text-xs transition-colors cursor-pointer my-1 ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === 'team'
-                    ? 'bg-on-surface text-white font-bold border-l-4 border-primary'
-                    : 'text-on-surface hover:bg-surface-variant font-medium'
+                    ? 'bg-primary text-white'
+                    : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                 }`}
               >
-                <span className="flex items-center gap-2">
-                  <span className={activeTab === 'team' ? 'text-primary' : 'text-slate-400'}>
-                    □
-                  </span>
-                  <span>Equipe &amp; Expedientes</span>
-                </span>
-                <span className="font-mono text-[10px]">{barbers.length}</span>
+                <span>Equipe &amp; Serviços</span>
+                <span className="text-[11px] opacity-75">{barbers.length}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('team')}
-                className="w-full flex items-center justify-between px-3 py-2 text-on-surface hover:bg-surface-variant font-mono text-xs font-medium transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <span className="text-slate-400">□</span> Catálogo de Serviços
-                </span>
-                <span className="font-mono text-[10px] text-slate-500">{services.length}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('team')}
-                className="w-full flex items-center justify-between px-3 py-2 text-on-surface hover:bg-surface-variant font-mono text-xs font-medium transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="text-slate-400">□</span> Bloqueios (TimeBlocks)
-                </span>
-                <span className="font-mono text-[10px] text-primary font-bold">
-                  {timeBlocks.length} ATIVOS
-                </span>
+                <span>Bloqueios de horário</span>
+                <span className="text-[11px] font-semibold text-accent">{timeBlocks.length}</span>
               </button>
             </nav>
           </div>
 
-          <div className="p-3 border-t-[1.5px] border-on-surface bg-surface-variant hidden lg:block">
-            <div className="border-[1.5px] border-on-surface bg-white p-2.5 space-y-1.5">
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-slate-500">WEBSOCKET</span>
-                <span className="text-live font-bold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-live" /> 8ms
-                </span>
-              </div>
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-slate-500">RADAR PÚBLICO</span>
-                <span className="text-on-surface font-bold">VISÍVEL</span>
-              </div>
-              <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-slate-500">BANCADAS</span>
-                <span className="text-primary font-bold">
-                  {barbers.filter((b) => b.online).length}/{barbers.length} ATIVAS
-                </span>
-              </div>
+          <div className="hidden lg:block p-3.5 rounded-xl bg-surface-container-low border border-outline space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Visível no mapa</span>
+              <span className="text-live font-medium">● Online</span>
             </div>
-            <div className="mt-2 text-center font-mono text-[10px] text-slate-500">
-              DISPATCH HOST // SÃO PAULO
+            <div className="flex items-center justify-between">
+              <span className="text-on-surface-variant">Cadeiras ativas</span>
+              <span className="font-semibold text-primary">
+                {barbers.filter((b) => b.online).length}/{barbers.length}
+              </span>
             </div>
           </div>
         </aside>
 
-        {/* 2. WORKSPACE */}
+        {/* Workspace */}
         {activeTab === 'schedule' ? (
-          <main className="flex-1 flex flex-col bg-surface-variant overflow-y-auto">
-            {/* TOP COMMAND BAR */}
-            <div className="bg-white border-b-[1.5px] border-on-surface px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+          <main className="flex-1 flex flex-col overflow-y-auto p-6 space-y-6">
+            {/* Command Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center border-[1.5px] border-on-surface bg-white">
+                <div className="flex items-center bg-surface-paper border border-outline rounded-xl overflow-hidden">
                   <button
                     type="button"
-                    className="px-2.5 py-1.5 hover:bg-surface-variant border-r-[1.5px] border-on-surface cursor-pointer"
+                    className="p-2 hover:bg-surface-container-low border-r border-outline cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <div className="px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-                    <span className="w-2 h-2 bg-primary" />
-                    HOJE • QUI, 19 NOV 2026
+                  <div className="px-4 py-1.5 text-xs font-medium text-primary">
+                    Hoje • Qui, 19 Nov 2026
                   </div>
                   <button
                     type="button"
-                    className="px-2.5 py-1.5 hover:bg-surface-variant border-l-[1.5px] border-on-surface cursor-pointer"
+                    className="p-2 hover:bg-surface-container-low border-l border-outline cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="flex border-[1.5px] border-on-surface bg-surface-variant p-0.5">
-                  {(['DIA', 'SEMANA', 'LISTA'] as const).map((mode) => (
+                <div className="flex bg-surface-container-low border border-outline rounded-xl p-1">
+                  {(['Dia', 'Semana', 'Lista'] as const).map((mode) => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => setViewMode(mode)}
-                      className={`px-3 py-1 font-mono text-xs cursor-pointer ${
+                      className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                         viewMode === mode
-                          ? 'font-bold bg-on-surface text-white'
-                          : 'font-medium text-on-surface hover:bg-white'
+                          ? 'bg-surface-paper text-primary shadow-xs'
+                          : 'text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
                       {mode}
@@ -518,160 +456,108 @@ export function B2BDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('team')}
-                  className="px-3.5 py-2 border-[1.5px] border-on-surface bg-white hover:bg-surface-variant font-mono text-xs font-bold text-on-surface uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-outline bg-surface-paper hover:bg-surface-container-low text-xs font-medium text-on-surface flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>BLOQUEAR HORÁRIO</span>
+                  <span>Bloquear horário</span>
                 </button>
                 <Link
                   to="/barbearia/grid-lab-01"
-                  className="px-4 py-2 border-[1.5px] border-on-surface bg-primary text-white hover:bg-on-surface font-mono text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-accent text-white hover:opacity-90 text-xs font-medium transition-opacity"
                 >
-                  <span>+ AGENDAMENTO MANUAL ↗</span>
+                  + Agendamento manual
                 </Link>
               </div>
             </div>
 
-            {/* 4-COLUMN KPI TELEMETRY STRIP */}
-            <section className="border-b-[1.5px] border-on-surface bg-white grid grid-cols-2 lg:grid-cols-4 divide-y-[1.5px] lg:divide-y-0 lg:divide-x-[1.5px] divide-on-surface">
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider font-bold">
-                    OCUPAÇÃO DA GRADE HOJE
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-headline font-bold text-2xl lg:text-3xl text-on-surface">
-                    87%
-                  </span>
-                  <span className="font-mono text-xs font-bold text-on-surface">26/30 SLOTS</span>
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-slate-500">
-                  <span className="text-live font-bold">▲ +9%</span> vs média histórica de quinta
-                </div>
+            {/* KPI Cards */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-surface-paper border border-outline rounded-2xl p-4 shadow-xs">
+                <span className="text-xs text-on-surface-variant">Ocupação hoje</span>
+                <div className="font-headline font-semibold text-2xl text-primary mt-1">87%</div>
+                <span className="text-xs text-live font-medium">26 de 30 horários</span>
               </div>
 
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider font-bold">
-                    FATURAMENTO PREVISTO (HOJE)
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-live" />
+              <div className="bg-surface-paper border border-outline rounded-2xl p-4 shadow-xs">
+                <span className="text-xs text-on-surface-variant">Faturamento previsto</span>
+                <div className="font-headline font-semibold text-2xl text-primary mt-1">
+                  R$ 3.420
                 </div>
-                <div className="flex items-baseline gap-1">
-                  <span className="font-headline font-bold text-2xl lg:text-3xl text-on-surface">
-                    R$ 3.420
-                  </span>
-                  <span className="font-mono text-xs font-bold text-slate-500">,00</span>
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-slate-500">
-                  <span className="text-live font-bold">▲ +18%</span> vs quinta passada
-                </div>
+                <span className="text-xs text-live font-medium">+18% vs quinta passada</span>
               </div>
 
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider font-bold">
-                    EM ATENDIMENTO AGORA
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-live animate-ping" />
+              <div className="bg-surface-paper border border-outline rounded-2xl p-4 shadow-xs">
+                <span className="text-xs text-on-surface-variant">Em atendimento</span>
+                <div className="font-headline font-semibold text-2xl text-primary mt-1">
+                  3 clientes
                 </div>
-                <div className="font-headline font-bold text-2xl lg:text-3xl text-on-surface">
-                  3 CLIENTES
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-live font-bold">
-                  0 MIN ATRASO MÉDIO • SLA 100% OK
-                </div>
+                <span className="text-xs text-on-surface-variant">Sem atrasos</span>
               </div>
 
-              <div className="p-4 bg-[#FFF5F0]">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] text-primary uppercase tracking-wider font-bold">
-                    PRÓXIMO CHECK-IN
-                  </span>
-                  <span className="font-mono text-[10px] bg-primary text-white px-1.5 font-bold">
-                    EM 7 MIN
-                  </span>
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-headline font-bold text-2xl lg:text-3xl text-primary">
-                    15:15
-                  </span>
-                  <span className="font-mono text-xs font-bold text-on-surface">#CLP-8942</span>
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-on-surface font-semibold truncate">
-                  GUILHERME B. • Bancada #01 (Diego)
-                </div>
+              <div className="bg-surface-paper border border-accent/40 rounded-2xl p-4 shadow-xs">
+                <span className="text-xs text-accent font-medium">Próximo check-in</span>
+                <div className="font-headline font-semibold text-2xl text-primary mt-1">15:15</div>
+                <span className="text-xs text-on-surface-variant truncate block">
+                  Guilherme B. • Diego
+                </span>
               </div>
             </section>
 
-            {/* MAIN SPLIT WORKSPACE (72% TIMELINE / 28% INSPECTOR) */}
-            <div className="flex-1 flex flex-col lg:flex-row">
-              {/* LEFT: MULTI-BARBER TIMELINE */}
-              <div className="w-full lg:w-[72%] flex flex-col lg:border-r-[1.5px] border-on-surface bg-white overflow-x-auto">
-                {/* Bench Headers */}
-                <div className="bg-white border-b-[1.5px] border-on-surface flex min-w-[680px]">
-                  <div className="w-16 shrink-0 border-r-[1.5px] border-on-surface bg-surface-variant flex items-center justify-center p-2">
-                    <span className="font-mono text-[10px] font-bold text-slate-500 uppercase">
-                      HORA
-                    </span>
+            {/* Timeline + Inspector */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Timeline */}
+              <div className="lg:col-span-8 bg-surface-paper border border-outline rounded-2xl overflow-hidden shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] overflow-x-auto">
+                <div className="border-b border-outline flex min-w-[640px]">
+                  <div className="w-16 shrink-0 border-r border-outline bg-surface-container-low flex items-center justify-center p-2 text-[11px] font-medium text-on-surface-variant">
+                    Hora
                   </div>
-                  <div className="flex-1 grid grid-cols-4 divide-x-[1.5px] divide-on-surface">
+                  <div className="flex-1 grid grid-cols-4 divide-x divide-outline">
                     {barbers.map((b) => (
-                      <div key={b.id} className="p-2.5 bg-white flex flex-col justify-between">
+                      <div key={b.id} className="p-3 bg-surface-paper">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-mono text-[11px] font-bold text-on-surface">
+                          <span className="text-[11px] font-medium text-on-surface-variant">
                             {b.bench}
                           </span>
                           <span
-                            className={`font-mono text-[9px] px-1.5 py-0.5 font-bold uppercase text-white ${
-                              b.online ? 'bg-live' : 'bg-slate-500'
-                            }`}
-                          >
-                            {b.online ? '● ATIVA' : '⏸ PAUSA'}
-                          </span>
+                            className={`w-2 h-2 rounded-full ${b.online ? 'bg-live' : 'bg-slate-300'}`}
+                          />
                         </div>
-                        <div className="font-headline font-bold text-sm tracking-tight text-on-surface truncate mt-0.5">
+                        <div className="font-headline font-semibold text-sm text-primary truncate mt-0.5">
                           {b.name}
-                        </div>
-                        <div className="font-mono text-[10px] text-slate-500 mt-1">
-                          ★ {b.rating}
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Timeline Body */}
-                <div className="relative flex flex-1 min-w-[680px]">
-                  <div className="w-16 shrink-0 border-r-[1.5px] border-on-surface bg-surface-variant flex flex-col font-mono text-xs font-semibold text-slate-500">
+                <div className="relative flex min-w-[640px]">
+                  <div className="w-16 shrink-0 border-r border-outline bg-surface-container-low flex flex-col text-xs font-medium text-on-surface-variant">
                     {['14:00', '15:00', '16:00', '17:00'].map((h) => (
                       <div
                         key={h}
-                        className={`h-28 p-2 border-b-[1.5px] border-on-surface flex flex-col justify-start ${
-                          h === '15:00' ? 'bg-white text-primary font-bold' : ''
+                        className={`h-28 p-2.5 border-b border-outline last:border-b-0 ${
+                          h === '15:00' ? 'text-accent font-semibold' : ''
                         }`}
                       >
-                        <span>{h}</span>
+                        {h}
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex-1 grid grid-cols-4 divide-x-[1.5px] divide-on-surface relative">
-                    {/* Live Current Time Line */}
+                  <div className="flex-1 grid grid-cols-4 divide-x divide-outline relative">
+                    {/* Live Indicator */}
                     <div className="absolute left-0 right-0 top-[127px] z-20 pointer-events-none flex items-center">
-                      <div className="h-[2px] w-full bg-primary relative">
-                        <div className="absolute -left-1 -top-[9px] bg-primary text-white font-mono text-[9px] font-bold px-1.5 py-0.5 border border-on-surface">
-                          ● 15:08 AGORA
-                        </div>
+                      <div className="h-[2px] w-full bg-accent relative">
+                        <span className="absolute left-1 -top-2.5 bg-accent text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
+                          15:08 agora
+                        </span>
                       </div>
                     </div>
 
                     {barbers.map((barber) => {
                       const benchRes = reservations.filter((r) => r.bench === barber.bench);
                       return (
-                        <div key={barber.id} className="p-2 bg-white space-y-3 min-h-[448px]">
+                        <div key={barber.id} className="p-2.5 space-y-2.5 min-h-[448px]">
                           {benchRes.map((res) => {
                             const isSelected = res.id === selectedRes?.id;
                             return (
@@ -682,62 +568,41 @@ export function B2BDashboardPage() {
                                   setSelectedResId(res.id);
                                   setInspectorActionMsg(null);
                                 }}
-                                className={`w-full text-left p-2.5 border-[1.5px] transition-all cursor-pointer ${
+                                className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
                                   isSelected
-                                    ? 'border-primary bg-[#FFF5F0] shadow-[3px_3px_0px_#FF4D00] ring-1 ring-primary'
+                                    ? 'border-accent bg-accent/5 shadow-xs'
                                     : res.status === 'in_chair'
-                                      ? 'border-on-surface bg-on-surface text-white shadow-[2px_2px_0px_#090D16]'
+                                      ? 'border-primary bg-primary text-white'
                                       : res.status === 'completed'
-                                        ? 'border-on-surface bg-surface-variant opacity-75'
-                                        : 'border-on-surface bg-white shadow-[2px_2px_0px_#090D16] hover:bg-surface-container-low'
+                                        ? 'border-outline bg-surface-container-low opacity-70'
+                                        : 'border-outline bg-surface-paper hover:border-primary/40'
                                 }`}
                               >
-                                <div
-                                  className={`flex items-center justify-between text-[10px] font-mono font-bold ${
-                                    res.status === 'in_chair' && !isSelected
-                                      ? 'text-primary'
-                                      : 'text-slate-500'
-                                  }`}
-                                >
+                                <div className="flex items-center justify-between text-[11px] opacity-80">
                                   <span>{res.timeRange}</span>
                                   <span>
                                     {res.status === 'in_chair'
-                                      ? '● NA CADEIRA'
+                                      ? 'Na cadeira'
                                       : res.status === 'completed'
-                                        ? '✓ CONCLUÍDO'
+                                        ? 'Concluído'
                                         : res.code}
                                   </span>
                                 </div>
-                                <div className="font-headline font-bold text-xs mt-1">
+                                <div className="font-headline font-semibold text-xs mt-1">
                                   {res.clientName}
                                 </div>
-                                <div className="font-mono text-[10px] opacity-80 mt-0.5 truncate">
+                                <div className="text-[11px] opacity-80 mt-0.5 truncate">
                                   {res.services}
-                                </div>
-                                <div className="mt-2 pt-1.5 border-t border-current/15 flex items-center justify-between font-mono text-[10px] font-bold">
-                                  <span>R$ {res.price},00</span>
-                                  <span className="text-live">{res.paymentNote}</span>
                                 </div>
                               </button>
                             );
                           })}
 
-                          {barber.bench === 'BANCADA #04' && (
-                            <div
-                              className="border-[1.5px] border-on-surface p-2.5"
-                              style={{
-                                backgroundImage:
-                                  'repeating-linear-gradient(-45deg, #E2E8F0, #E2E8F0 6px, #F1F5F9 6px, #F1F5F9 12px)',
-                              }}
-                            >
-                              <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-                                <span>15:00 → 16:00</span>
-                                <span className="bg-on-surface text-white px-1 text-[9px]">
-                                  TRAVADO
-                                </span>
-                              </div>
-                              <div className="font-headline font-bold text-xs mt-1">
-                                [TIMEBLOCK] ALMOÇO &amp; HIGIENIZAÇÃO
+                          {barber.bench === 'Bancada #04' && (
+                            <div className="rounded-xl border border-dashed border-outline-strong bg-surface-container-low p-3 text-xs">
+                              <div className="text-[11px] text-on-surface-variant">15:00 – 16:00</div>
+                              <div className="font-medium text-on-surface mt-0.5">
+                                Pausa • Almoço &amp; Higienização
                               </div>
                             </div>
                           )}
@@ -748,187 +613,180 @@ export function B2BDashboardPage() {
                 </div>
               </div>
 
-              {/* RIGHT: SELECTED RESERVATION INSPECTOR */}
-              <aside className="w-full lg:w-[28%] bg-white flex flex-col justify-between p-5 space-y-5">
+              {/* Inspector */}
+              <aside className="lg:col-span-4 bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-5">
                 {selectedRes && (
-                  <div className="space-y-4">
-                    <div className="bg-on-surface text-white p-3.5 border-[1.5px] border-on-surface">
-                      <div className="font-mono text-[10px] text-primary font-bold uppercase tracking-wider">
-                        DETALHES DA RESERVA // {selectedRes.code}
-                      </div>
-                      <div className="font-headline font-bold text-lg mt-0.5">
+                  <>
+                    <div className="space-y-1 pb-4 border-b border-outline">
+                      <span className="text-xs font-mono text-accent font-semibold">
+                        {selectedRes.code}
+                      </span>
+                      <h2 className="font-headline font-semibold text-xl text-primary">
                         {selectedRes.clientName}
-                      </div>
-                      <div className="font-mono text-[11px] text-slate-300">
-                        {selectedRes.visitsLabel}
-                      </div>
+                      </h2>
+                      <p className="text-xs text-on-surface-variant">{selectedRes.visitsLabel}</p>
                     </div>
 
-                    <div className="space-y-2.5 font-mono text-xs border-b-[1.5px] border-on-surface/15 pb-4">
+                    <div className="space-y-2.5 text-xs pb-4 border-b border-outline">
                       <div className="flex justify-between">
-                        <span className="text-slate-500">PROFISSIONAL:</span>
-                        <span className="font-bold">
-                          {selectedRes.barberName} ({selectedRes.bench})
+                        <span className="text-on-surface-variant">Profissional</span>
+                        <span className="font-medium text-on-surface">
+                          {selectedRes.barberName}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">HORÁRIO:</span>
-                        <span className="font-bold text-primary">
-                          {selectedRes.timeRange} ({selectedRes.durationMin}m)
-                        </span>
+                        <span className="text-on-surface-variant">Horário</span>
+                        <span className="font-medium text-on-surface">{selectedRes.timeRange}</span>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-500">SERVIÇOS:</span>
-                        <span className="font-bold text-right">{selectedRes.services}</span>
+                        <span className="text-on-surface-variant">Serviços</span>
+                        <span className="font-medium text-on-surface text-right">
+                          {selectedRes.services}
+                        </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">VALOR:</span>
-                        <span className="font-bold">
+                        <span className="text-on-surface-variant">Valor</span>
+                        <span className="font-medium text-on-surface">
                           R$ {selectedRes.price},00 ({selectedRes.paymentNote})
                         </span>
                       </div>
                     </div>
 
                     {selectedRes.clientNote && (
-                      <div className="p-3 bg-[#FFF5F0] border-[1.5px] border-primary font-mono text-xs">
-                        <span className="font-bold text-primary block mb-1">NOTA DO CLIENTE:</span>
-                        <span>&quot;{selectedRes.clientNote}&quot;</span>
+                      <div className="p-3.5 rounded-xl bg-surface-container-low text-xs">
+                        <span className="font-medium text-primary block mb-1">Nota do cliente</span>
+                        <span className="text-on-surface-variant">
+                          &quot;{selectedRes.clientNote}&quot;
+                        </span>
                       </div>
                     )}
 
                     {inspectorActionMsg && (
-                      <div className="p-3 bg-live/10 border border-live font-mono text-xs font-bold text-live flex items-center gap-2">
+                      <div className="p-3 rounded-xl bg-live/10 text-live text-xs font-medium flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>{inspectorActionMsg}</span>
                       </div>
                     )}
 
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2.5">
                       <button
                         type="button"
                         onClick={() => handleValidateCheckin(selectedRes.id)}
-                        className="w-full py-3 px-4 bg-primary hover:bg-[#e04400] text-white font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] cursor-pointer"
+                        className="w-full py-3 px-4 rounded-xl bg-accent hover:opacity-90 text-white text-xs font-medium transition-opacity cursor-pointer"
                       >
-                        VALIDAR CHECK-IN (QR) ↗
+                        Validar check-in (QR)
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCompleteReservation(selectedRes.id)}
-                        className="w-full py-3 px-4 bg-on-surface hover:bg-slate-800 text-white font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-on-surface cursor-pointer"
+                        className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-medium transition-colors cursor-pointer"
                       >
-                        FINALIZAR ATENDIMENTO
+                        Finalizar atendimento
                       </button>
                     </div>
-                  </div>
+                  </>
                 )}
               </aside>
             </div>
           </main>
         ) : (
-          /* TAB 2: EQUIPE, SERVIÇOS & BLOQUEIOS (TIMEBLOCKS) */
+          /* TAB 2: EQUIPE, SERVIÇOS & BLOQUEIOS */
           <main className="flex-1 p-6 space-y-6 overflow-y-auto">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b-[1.5px] border-on-surface pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="font-mono text-[11px] font-bold text-primary uppercase">
-                  CONFIGURAÇÃO OPERACIONAL // EQUIPE, SERVIÇOS &amp; TIMEBLOCKS
-                </div>
-                <h1 className="font-headline font-bold text-2xl uppercase tracking-tight">
-                  Gestão de Bancadas &amp; Bloqueios
+                <span className="text-xs font-semibold text-accent uppercase tracking-wider">
+                  Configurações do estúdio
+                </span>
+                <h1 className="font-headline font-semibold text-2xl text-primary">
+                  Equipe, Serviços &amp; Bloqueios
                 </h1>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('schedule')}
-                className="px-4 py-2 bg-on-surface text-white font-mono text-xs font-bold uppercase cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-medium cursor-pointer"
               >
-                ← VOLTAR PARA GRADE AO VIVO
+                ← Voltar para agenda ao vivo
               </button>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              {/* LEFT 8 COLS: EQUIPE + SERVIÇOS */}
               <div className="xl:col-span-8 space-y-6">
-                {/* Barbers 2x2 Grid */}
-                <div className="bg-white border-[1.5px] border-on-surface p-5 space-y-4 shadow-[3px_3px_0px_#090D16]">
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider border-b border-on-surface/15 pb-2">
-                    MÓDULO A // EQUIPE &amp; EXPEDIENTES ({barbers.length})
-                  </div>
+                {/* Barbers */}
+                <div className="bg-surface-paper border border-outline rounded-2xl p-6 space-y-4 shadow-xs">
+                  <h2 className="font-headline font-semibold text-lg text-primary">
+                    Equipe &amp; Expedientes ({barbers.length})
+                  </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {barbers.map((b) => (
                       <div
                         key={b.id}
-                        className="border-[1.5px] border-on-surface p-4 bg-surface-container-low space-y-3"
+                        className="border border-outline rounded-xl p-4 bg-surface-container-low/50 space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <span className="font-mono text-[10px] font-bold text-slate-500">
-                              {b.bench}
-                            </span>
-                            <h3 className="font-headline font-bold text-base">{b.name}</h3>
+                            <span className="text-[11px] text-on-surface-variant">{b.bench}</span>
+                            <h3 className="font-headline font-semibold text-base text-primary">
+                              {b.name}
+                            </h3>
                           </div>
                           <button
                             type="button"
                             onClick={() => toggleBarberOnline(b.id)}
-                            className={`px-2 py-0.5 border border-on-surface font-mono text-[10px] font-bold cursor-pointer ${
-                              b.online ? 'bg-live text-white' : 'bg-slate-200 text-slate-700'
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer transition-colors ${
+                              b.online
+                                ? 'bg-live/10 text-live'
+                                : 'bg-surface-container text-on-surface-variant'
                             }`}
                           >
-                            {b.online ? '● ONLINE NO RADAR' : '⏸ EM PAUSA'}
+                            {b.online ? '● Online' : 'Em pausa'}
                           </button>
                         </div>
-                        <div className="font-mono text-[11px] text-slate-600">
+                        <div className="text-xs text-on-surface-variant space-y-0.5">
                           <div>{b.schedule}</div>
-                          <div className="font-bold text-on-surface mt-0.5">
+                          <div className="font-medium text-on-surface">
                             ★ {b.rating} • {b.commission}
                           </div>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {b.tags.map((t) => (
-                            <span
-                              key={t}
-                              className="px-2 py-0.5 bg-white border border-on-surface/30 font-mono text-[10px] font-bold"
-                            >
-                              {t}
-                            </span>
-                          ))}
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Services Table */}
-                <div className="bg-white border-[1.5px] border-on-surface p-5 space-y-4 shadow-[3px_3px_0px_#090D16]">
-                  <div className="font-mono text-xs font-bold uppercase tracking-wider border-b border-on-surface/15 pb-2">
-                    MÓDULO B // CATÁLOGO DE SERVIÇOS &amp; DURAÇÕES
-                  </div>
+                {/* Services */}
+                <div className="bg-surface-paper border border-outline rounded-2xl p-6 space-y-4 shadow-xs">
+                  <h2 className="font-headline font-semibold text-lg text-primary">
+                    Catálogo de serviços
+                  </h2>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left font-mono text-xs">
+                    <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="bg-surface-variant border-y-[1.5px] border-on-surface">
-                          <th className="py-2.5 px-3">SERVIÇO</th>
-                          <th className="py-2.5 px-3">DURAÇÃO</th>
-                          <th className="py-2.5 px-3">BUFFER</th>
-                          <th className="py-2.5 px-3">PREÇO</th>
-                          <th className="py-2.5 px-3">STATUS</th>
+                        <tr className="border-b border-outline text-on-surface-variant">
+                          <th className="py-2.5 px-3 font-medium">Serviço</th>
+                          <th className="py-2.5 px-3 font-medium">Duração</th>
+                          <th className="py-2.5 px-3 font-medium">Intervalo</th>
+                          <th className="py-2.5 px-3 font-medium">Preço</th>
+                          <th className="py-2.5 px-3 font-medium">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-on-surface/15">
+                      <tbody className="divide-y divide-outline">
                         {services.map((srv) => (
                           <tr key={srv.id}>
-                            <td className="py-3 px-3 font-bold">{srv.name}</td>
-                            <td className="py-3 px-3">{srv.duration}</td>
-                            <td className="py-3 px-3 text-slate-500">{srv.buffer}</td>
-                            <td className="py-3 px-3 font-bold">{srv.price}</td>
+                            <td className="py-3 px-3 font-medium text-primary">{srv.name}</td>
+                            <td className="py-3 px-3 text-on-surface-variant">{srv.duration}</td>
+                            <td className="py-3 px-3 text-on-surface-variant">{srv.buffer}</td>
+                            <td className="py-3 px-3 font-medium">{srv.price}</td>
                             <td className="py-3 px-3">
                               <button
                                 type="button"
                                 onClick={() => toggleServiceActive(srv.id)}
-                                className={`px-2 py-0.5 border border-on-surface font-bold text-[10px] cursor-pointer ${
-                                  srv.active ? 'bg-live/15 text-live' : 'bg-slate-200 text-slate-500'
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer ${
+                                  srv.active
+                                    ? 'bg-live/10 text-live'
+                                    : 'bg-surface-container text-on-surface-variant'
                                 }`}
                               >
-                                {srv.active ? '● ATIVO' : 'INATIVO'}
+                                {srv.active ? 'Ativo' : 'Inativo'}
                               </button>
                             </td>
                           </tr>
@@ -939,24 +797,25 @@ export function B2BDashboardPage() {
                 </div>
               </div>
 
-              {/* RIGHT 4 COLS: TIMEBLOCKS */}
+              {/* Right: TimeBlocks */}
               <div className="xl:col-span-4 space-y-6">
                 <form
                   onSubmit={handleAddTimeBlock}
-                  className="bg-white border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] overflow-hidden"
+                  className="bg-surface-paper border border-outline rounded-2xl p-6 space-y-4 shadow-xs"
                 >
-                  <div className="bg-on-surface text-white px-4 py-3 font-mono text-xs font-bold uppercase">
-                    [+ NOVO TIMEBLOCK // BLOQUEIO DE GRADE]
-                  </div>
-                  <div className="p-4 space-y-4 font-mono text-xs">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-[10px] font-bold uppercase text-slate-500">
-                        PROFISSIONAL / UNIDADE
+                  <h2 className="font-headline font-semibold text-lg text-primary">
+                    Criar bloqueio de horário
+                  </h2>
+
+                  <div className="space-y-4 text-xs">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-medium text-on-surface-variant">
+                        Profissional ou unidade
                       </span>
                       <select
                         value={tbTarget}
                         onChange={(e) => setTbTarget(e.target.value)}
-                        className="border-[1.5px] border-on-surface p-2 bg-surface-container-low font-bold"
+                        className="border border-outline rounded-xl p-2.5 bg-surface-container-low/60 font-medium text-on-surface"
                       >
                         <option>Renan Costa (Bancada #04)</option>
                         <option>Mestre Diego R. (Bancada #01)</option>
@@ -967,19 +826,19 @@ export function B2BDashboardPage() {
                     </label>
 
                     <div>
-                      <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1.5">
-                        MOTIVO DO BLOQUEIO
+                      <span className="font-medium text-on-surface-variant block mb-1.5">
+                        Motivo
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
-                        {['ALMOÇO', 'FOLGA', 'MANUTENÇÃO', 'TREINAMENTO'].map((reason) => (
+                        {['Almoço', 'Folga', 'Manutenção', 'Treinamento'].map((reason) => (
                           <button
                             key={reason}
                             type="button"
                             onClick={() => setTbReason(reason)}
-                            className={`py-1.5 border-[1.5px] border-on-surface font-bold text-[10px] cursor-pointer ${
+                            className={`py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                               tbReason === reason
-                                ? 'bg-on-surface text-white'
-                                : 'bg-white hover:bg-surface-variant'
+                                ? 'bg-primary text-white border-primary'
+                                : 'bg-surface-container-low border-outline hover:bg-surface-container'
                             }`}
                           >
                             {reason}
@@ -990,57 +849,57 @@ export function B2BDashboardPage() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-bold text-slate-500">INÍCIO</span>
+                        <span className="font-medium text-on-surface-variant">Início</span>
                         <input
                           type="time"
                           value={tbStart}
                           onChange={(e) => setTbStart(e.target.value)}
-                          className="border-[1.5px] border-on-surface p-2 bg-surface-container-low font-bold"
+                          className="border border-outline rounded-xl p-2 bg-surface-container-low/60 font-medium"
                         />
                       </label>
                       <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-bold text-slate-500">FIM</span>
+                        <span className="font-medium text-on-surface-variant">Fim</span>
                         <input
                           type="time"
                           value={tbEnd}
                           onChange={(e) => setTbEnd(e.target.value)}
-                          className="border-[1.5px] border-on-surface p-2 bg-surface-container-low font-bold"
+                          className="border border-outline rounded-xl p-2 bg-surface-container-low/60 font-medium"
                         />
                       </label>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-3 bg-primary hover:bg-[#e04400] text-white font-bold uppercase border-[1.5px] border-on-surface shadow-[2px_2px_0px_#090D16] cursor-pointer"
+                      className="w-full py-3 rounded-xl bg-accent hover:opacity-90 text-white font-medium cursor-pointer transition-opacity"
                     >
-                      APLICAR BLOQUEIO NA GRADE ↗
+                      Aplicar bloqueio na agenda
                     </button>
                   </div>
                 </form>
 
-                <div className="bg-white border-[1.5px] border-on-surface p-4 space-y-3 shadow-[3px_3px_0px_#090D16]">
-                  <div className="font-mono text-xs font-bold uppercase">
-                    BLOQUEIOS ATIVOS HOJE ({timeBlocks.length})
+                <div className="bg-surface-paper border border-outline rounded-2xl p-6 space-y-3 shadow-xs">
+                  <div className="font-headline font-semibold text-sm text-primary">
+                    Bloqueios ativos ({timeBlocks.length})
                   </div>
                   <div className="space-y-2.5">
                     {timeBlocks.map((tb) => (
                       <div
                         key={tb.id}
-                        className="border-[1.5px] border-on-surface p-3 bg-surface-container-low flex items-start justify-between gap-2 font-mono text-xs"
+                        className="border border-outline rounded-xl p-3 bg-surface-container-low/60 flex items-start justify-between gap-2 text-xs"
                       >
                         <div>
-                          <div className="font-bold text-on-surface">
+                          <div className="font-medium text-primary">
                             {tb.target} • {tb.windowLabel}
                           </div>
-                          <div className="text-[10px] text-primary font-bold mt-0.5">
-                            [{tb.reason}] • {tb.recurringLabel}
+                          <div className="text-[11px] text-accent font-medium mt-0.5">
+                            {tb.reason} • {tb.recurringLabel}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveTimeBlock(tb.id)}
                           title="Remover bloqueio"
-                          className="p-1 border border-on-surface bg-white hover:bg-primary hover:text-white cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-accent cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

@@ -38,63 +38,66 @@ export function LoginPage() {
       await login({ email, password });
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Erro ao autenticar. Verifique suas credenciais.');
+      setError(
+        err instanceof ApiError ? err.message : 'Erro ao autenticar. Verifique suas credenciais.',
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-surface-variant text-on-surface flex flex-col">
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
       {/* Top Bar */}
-      <header className="w-full bg-white border-b-[1.5px] border-on-surface">
-        <div className="h-16 max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="w-3 h-3 bg-primary border-[1.5px] border-on-surface block" />
-            <span className="font-headline font-bold text-lg tracking-tighter uppercase text-on-surface">
-              CLIPPER<span className="text-primary">//</span>HUB.v2
-            </span>
+      <header className="w-full bg-surface-paper/90 backdrop-blur-xl border-b border-outline">
+        <div className="h-16 max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary tracking-tight"
+          >
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
           </Link>
 
           <Link
             to="/"
-            className="flex items-center gap-2 font-mono text-xs font-bold text-on-surface hover:text-primary transition-colors uppercase"
+            className="flex items-center gap-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>VOLTAR AO RADAR</span>
+            <span>Voltar para início</span>
           </Link>
         </div>
       </header>
 
-      {/* Main Split Grid */}
+      {/* Main Split Card */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-4xl bg-white border-[1.5px] border-on-surface shadow-[6px_6px_0px_#090D16] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
-          {/* Left Panel: Telemetry & Value */}
-          <div className="md:col-span-5 bg-on-surface text-white p-8 flex flex-col justify-between space-y-8">
+        <div className="w-full max-w-4xl bg-surface-paper border border-outline rounded-2xl shadow-[0_12px_36px_-8px_rgba(25,31,40,0.08)] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+          {/* Left Panel */}
+          <div className="md:col-span-5 bg-primary text-white p-8 lg:p-10 flex flex-col justify-between space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white/10 font-mono text-[10px] font-bold text-live uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
-                <span>AUTENTICAÇÃO SEGURA • JWT</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                <span>Acesso Clipper</span>
               </div>
 
-              <h1 className="font-headline font-bold text-3xl uppercase tracking-tight leading-none">
-                ACESSE SUA CONTA <span className="text-primary">CLIPPER</span>
+              <h1 className="font-headline font-semibold text-3xl tracking-tight leading-snug">
+                Seu horário, sem complicação.
               </h1>
 
-              <p className="font-body text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Entre para agendar cadeiras em 15 segundos com preenchimento automático, acessar seu
-                Digital Pass e gerenciar seus horários em tempo real.
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Entre para agendar em segundos com preenchimento automático, acompanhar seus
+                atendimentos e acessar seu passe digital.
               </p>
             </div>
 
-            <div className="space-y-3 border-t border-white/15 pt-6 font-mono text-xs">
-              <div className="flex items-center gap-2.5 text-slate-200">
-                <Zap className="w-4 h-4 text-primary shrink-0" />
-                <span>Checkout 1-clique sem preencher formulários</span>
+            <div className="space-y-3 border-t border-white/15 pt-6 text-xs text-slate-300">
+              <div className="flex items-center gap-2.5">
+                <Zap className="w-4 h-4 text-accent shrink-0" />
+                <span>Reserva em 15 segundos sem preencher formulários</span>
               </div>
-              <div className="flex items-center gap-2.5 text-slate-200">
+              <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-live shrink-0" />
-                <span>Histórico completo &amp; Digital Pass com QR</span>
+                <span>Histórico completo e check-in com QR Code</span>
               </div>
             </div>
           </div>
@@ -102,95 +105,91 @@ export function LoginPage() {
           {/* Right Panel: Form */}
           <div className="md:col-span-7 p-8 sm:p-10 flex flex-col justify-between space-y-6">
             <div className="space-y-1">
-              <span className="font-mono text-[11px] font-bold text-primary uppercase tracking-widest">
-                [ TERMINAL DE ACESSO ]
+              <span className="text-xs font-semibold text-accent uppercase tracking-wider">
+                Bem-vindo de volta
               </span>
-              <h2 className="font-headline font-bold text-2xl uppercase tracking-tight text-on-surface">
-                Entrar na Plataforma
+              <h2 className="font-headline font-semibold text-2xl text-primary tracking-tight">
+                Entrar na sua conta
               </h2>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                  E-MAIL *
-                </span>
-                <div className="flex items-center gap-2.5 border-[1.5px] border-on-surface bg-surface-container-low px-3.5 py-3 focus-within:border-primary focus-within:bg-white transition-colors">
-                  <Mail className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-xs font-medium text-on-surface-variant">E-mail</span>
+                <div className="flex items-center gap-2.5 border border-outline rounded-xl bg-surface-container-low/60 px-3.5 py-3 focus-within:border-primary focus-within:bg-white transition-colors">
+                  <Mail className="w-4 h-4 text-on-surface-variant shrink-0" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="voce@email.com"
-                    className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                    className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                   />
                 </div>
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                  SENHA *
-                </span>
-                <div className="flex items-center gap-2.5 border-[1.5px] border-on-surface bg-surface-container-low px-3.5 py-3 focus-within:border-primary focus-within:bg-white transition-colors">
-                  <Lock className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-xs font-medium text-on-surface-variant">Senha</span>
+                <div className="flex items-center gap-2.5 border border-outline rounded-xl bg-surface-container-low/60 px-3.5 py-3 focus-within:border-primary focus-within:bg-white transition-colors">
+                  <Lock className="w-4 h-4 text-on-surface-variant shrink-0" />
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                    className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                   />
                 </div>
               </label>
 
               {error && (
-                <div className="p-3 bg-primary/10 border-[1.5px] border-primary font-mono text-xs font-bold text-primary">
-                  ⚠ {error}
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                  {error}
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-4 px-6 bg-primary hover:bg-[#e04400] disabled:opacity-60 text-white font-headline font-bold text-sm uppercase tracking-wider border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-accent hover:opacity-90 disabled:opacity-60 text-white text-sm font-medium transition-all cursor-pointer"
               >
-                {submitting ? 'AUTENTICANDO...' : 'ENTRAR NO CLIPPER ↗'}
+                {submitting ? 'Entrando...' : 'Entrar no Clipper'}
               </button>
             </form>
 
             {/* Quick Demo Access */}
-            <div className="p-3.5 bg-surface-container-low border-[1.5px] border-on-surface space-y-2.5">
-              <div className="font-mono text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                // ACESSO RÁPIDO DEMO (FLUXO MOCKADO)
+            <div className="p-4 rounded-xl bg-surface-container-low border border-outline space-y-2.5">
+              <div className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
+                Acesso rápido para demonstração
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('Customer')}
-                  className="py-2 px-3 bg-white hover:bg-on-surface hover:text-white text-on-surface border-[1.5px] border-on-surface font-bold uppercase transition-colors cursor-pointer"
+                  className="py-2.5 px-3 rounded-lg bg-surface-paper hover:bg-surface-container text-on-surface border border-outline font-medium transition-colors cursor-pointer"
                 >
-                  DEMO CLIENTE (/meus-agendamentos)
+                  Entrar como Cliente
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDemoLogin('BarberShopOwner')}
-                  className="py-2 px-3 bg-on-surface hover:bg-primary text-white border-[1.5px] border-on-surface font-bold uppercase transition-colors cursor-pointer"
+                  className="py-2.5 px-3 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors cursor-pointer"
                 >
-                  DEMO DONO B2B (/b2b)
+                  Entrar como Barbearia (B2B)
                 </button>
               </div>
             </div>
 
-            <div className="pt-4 border-t-[1.5px] border-on-surface/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs">
+            <div className="pt-4 border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <span className="text-on-surface-variant">Ainda não tem conta?</span>
               <Link
                 to="/register"
                 state={{ from: redirectTo }}
-                className="font-bold text-on-surface hover:text-primary underline underline-offset-4 uppercase"
+                className="font-semibold text-primary hover:text-accent transition-colors"
               >
-                CRIAR CONTA AGORA →
+                Criar conta gratuitamente →
               </Link>
             </div>
           </div>

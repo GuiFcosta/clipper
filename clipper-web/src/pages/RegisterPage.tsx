@@ -20,7 +20,7 @@ export function RegisterPage() {
   const location = useLocation();
 
   const state = location.state as { from?: string } | null;
-  const redirectTo = state?.from ?? '/dashboard';
+  const redirectTo = state?.from ?? '/meus-agendamentos';
 
   const [role, setRole] = useState<RegisterRequest['role']>('Customer');
   const [fullName, setFullName] = useState('');
@@ -71,53 +71,54 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-variant text-on-surface flex flex-col">
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
       {/* Top Bar */}
-      <header className="w-full bg-white border-b-[1.5px] border-on-surface">
-        <div className="h-16 max-w-7xl mx-auto px-4 lg:px-6 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="w-3 h-3 bg-primary border-[1.5px] border-on-surface block" />
-            <span className="font-headline font-bold text-lg tracking-tighter uppercase text-on-surface">
-              CLIPPER<span className="text-primary">//</span>HUB.v2
-            </span>
+      <header className="w-full bg-surface-paper/90 backdrop-blur-xl border-b border-outline">
+        <div className="h-16 max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary tracking-tight"
+          >
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
           </Link>
 
           <Link
             to="/"
-            className="flex items-center gap-2 font-mono text-xs font-bold text-on-surface hover:text-primary transition-colors uppercase"
+            className="flex items-center gap-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>VOLTAR AO RADAR</span>
+            <span>Voltar para início</span>
           </Link>
         </div>
       </header>
 
       {/* Main Container */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-4xl bg-white border-[1.5px] border-on-surface shadow-[6px_6px_0px_#090D16] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+        <div className="w-full max-w-4xl bg-surface-paper border border-outline rounded-2xl shadow-[0_12px_36px_-8px_rgba(25,31,40,0.08)] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
           {/* Left Panel */}
-          <div className="md:col-span-5 bg-on-surface text-white p-8 flex flex-col justify-between space-y-8">
+          <div className="md:col-span-5 bg-primary text-white p-8 lg:p-10 flex flex-col justify-between space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white/10 font-mono text-[10px] font-bold text-primary uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span>NOVO REGISTRO // HUB.v2</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                <span>Nova conta Clipper</span>
               </div>
 
-              <h1 className="font-headline font-bold text-3xl uppercase tracking-tight leading-none">
-                CRIE SUA CONTA NO <span className="text-primary">CLIPPER</span>
+              <h1 className="font-headline font-semibold text-3xl tracking-tight leading-snug">
+                Crie sua conta gratuitamente.
               </h1>
 
-              <p className="font-body text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-300 leading-relaxed">
                 {role === 'Customer'
-                  ? 'Cadastre-se como cliente para reservar horários em 15 segundos, salvar suas preferências de corte e nunca mais esperar em fila.'
-                  : 'Cadastre sua barbearia no ecossistema CLIPPER e sincronize suas bancadas e horários em tempo real.'}
+                  ? 'Cadastre-se como cliente para reservar horários em segundos, salvar preferências de corte e nunca mais esperar em fila.'
+                  : 'Cadastre sua barbearia no Clipper e apresente seu estúdio com identidade própria e agenda ao vivo.'}
               </p>
             </div>
 
-            <div className="p-4 bg-white/5 border border-white/15 font-mono text-[11px] text-slate-300 space-y-2">
-              <div className="text-primary font-bold uppercase">// PROTOCOLO DE CONTA</div>
+            <div className="p-4 rounded-xl bg-white/5 border border-white/15 text-xs text-slate-300 space-y-2">
+              <div className="text-white font-semibold">Vantagens da conta</div>
               <div>• Preenchimento automático no checkout</div>
-              <div>• Digital Pass com QR Code na bancada</div>
+              <div>• Passe digital com QR Code na bancada</div>
               <div>• Cancelamento flexível em 1 clique</div>
             </div>
           </div>
@@ -125,34 +126,34 @@ export function RegisterPage() {
           {/* Right Panel: Form */}
           <div className="md:col-span-7 p-8 sm:p-10 space-y-6">
             <div className="space-y-3">
-              <span className="font-mono text-[11px] font-bold text-primary uppercase tracking-widest">
-                [ TIPO DE CONTA ]
+              <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+                Tipo de conta
               </span>
 
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRole('Customer')}
-                  className={`p-3 border-[1.5px] border-on-surface font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     role === 'Customer'
-                      ? 'bg-on-surface text-white shadow-[2px_2px_0px_#FF4D00]'
-                      : 'bg-white text-on-surface hover:bg-surface-variant'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-container-low text-on-surface border-outline hover:bg-surface-container'
                   }`}
                 >
                   <User className="w-4 h-4" />
-                  <span>CLIENTE</span>
+                  <span>Sou Cliente</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('BarberShopOwner')}
-                  className={`p-3 border-[1.5px] border-on-surface font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                  className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     role === 'BarberShopOwner'
-                      ? 'bg-on-surface text-white shadow-[2px_2px_0px_#FF4D00]'
-                      : 'bg-white text-on-surface hover:bg-surface-variant'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-container-low text-on-surface border-outline hover:bg-surface-container'
                   }`}
                 >
                   <Scissors className="w-4 h-4" />
-                  <span>BARBEARIA</span>
+                  <span>Sou Barbearia</span>
                 </button>
               </div>
             </div>
@@ -160,53 +161,47 @@ export function RegisterPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                    NOME COMPLETO *
-                  </span>
-                  <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                    <User className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-xs font-medium text-on-surface-variant">Nome completo *</span>
+                  <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                    <User className="w-4 h-4 text-on-surface-variant shrink-0" />
                     <input
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Seu nome"
-                      className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                      className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                     />
                   </div>
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                    WHATSAPP / TELEFONE *
-                  </span>
-                  <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                    <Phone className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-xs font-medium text-on-surface-variant">WhatsApp *</span>
+                  <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                    <Phone className="w-4 h-4 text-on-surface-variant shrink-0" />
                     <input
                       type="tel"
                       required
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="(11) 99999-9999"
-                      className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                      className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                     />
                   </div>
                 </label>
               </div>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                  E-MAIL *
-                </span>
-                <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                  <Mail className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-xs font-medium text-on-surface-variant">E-mail *</span>
+                <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                  <Mail className="w-4 h-4 text-on-surface-variant shrink-0" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="voce@email.com"
-                    className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                    className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                   />
                 </div>
               </label>
@@ -214,35 +209,35 @@ export function RegisterPage() {
               {role === 'BarberShopOwner' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                      NOME DA BARBEARIA *
+                    <span className="text-xs font-medium text-on-surface-variant">
+                      Nome da barbearia *
                     </span>
-                    <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                      <Building2 className="w-4 h-4 text-primary shrink-0" />
+                    <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                      <Building2 className="w-4 h-4 text-on-surface-variant shrink-0" />
                       <input
                         type="text"
                         required
                         value={barberShopName}
                         onChange={(e) => setBarberShopName(e.target.value)}
-                        placeholder="Ex: Grid Barber Lab"
-                        className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                        placeholder="Ex: The Mayfair Atelier"
+                        className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                       />
                     </div>
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                      ENDEREÇO DA UNIDADE *
+                    <span className="text-xs font-medium text-on-surface-variant">
+                      Endereço da unidade *
                     </span>
-                    <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                      <MapPin className="w-4 h-4 text-primary shrink-0" />
+                    <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                      <MapPin className="w-4 h-4 text-on-surface-variant shrink-0" />
                       <input
                         type="text"
                         required
                         value={barberShopAddress}
                         onChange={(e) => setBarberShopAddress(e.target.value)}
                         placeholder="Rua, número - Bairro"
-                        className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                        className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                       />
                     </div>
                   </label>
@@ -251,11 +246,9 @@ export function RegisterPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                    SENHA *
-                  </span>
-                  <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                    <Lock className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-xs font-medium text-on-surface-variant">Senha *</span>
+                  <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                    <Lock className="w-4 h-4 text-on-surface-variant shrink-0" />
                     <input
                       type="password"
                       required
@@ -263,17 +256,17 @@ export function RegisterPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Mínimo 6 caracteres"
-                      className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                      className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                     />
                   </div>
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                    CONFIRMAR SENHA *
+                  <span className="text-xs font-medium text-on-surface-variant">
+                    Confirmar senha *
                   </span>
-                  <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                    <Lock className="w-4 h-4 text-primary shrink-0" />
+                  <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                    <Lock className="w-4 h-4 text-on-surface-variant shrink-0" />
                     <input
                       type="password"
                       required
@@ -281,35 +274,35 @@ export function RegisterPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repita a senha"
-                      className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                      className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                     />
                   </div>
                 </label>
               </div>
 
               {error && (
-                <div className="p-3 bg-primary/10 border-[1.5px] border-primary font-mono text-xs font-bold text-primary">
-                  ⚠ {error}
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                  {error}
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-4 px-6 bg-primary hover:bg-[#e04400] disabled:opacity-60 text-white font-headline font-bold text-sm uppercase tracking-wider border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-accent hover:opacity-90 disabled:opacity-60 text-white text-sm font-medium transition-all cursor-pointer"
               >
-                {submitting ? 'CRIANDO CONTA...' : 'CRIAR CONTA NO CLIPPER ↗'}
+                {submitting ? 'Criando conta...' : 'Criar conta no Clipper'}
               </button>
             </form>
 
-            <div className="pt-4 border-t-[1.5px] border-on-surface/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs">
+            <div className="pt-4 border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <span className="text-on-surface-variant">Já possui uma conta?</span>
               <Link
                 to="/login"
                 state={{ from: redirectTo }}
-                className="font-bold text-on-surface hover:text-primary underline underline-offset-4 uppercase"
+                className="font-semibold text-primary hover:text-accent transition-colors"
               >
-                ENTRAR NA MINHA CONTA →
+                Entrar na minha conta →
               </Link>
             </div>
           </div>

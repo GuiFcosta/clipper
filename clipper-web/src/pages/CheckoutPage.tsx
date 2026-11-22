@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Timer,
   User,
-  Zap,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -17,14 +16,14 @@ import type { CheckoutBookingState } from '../types/booking';
 
 const DEFAULT_BOOKING: CheckoutBookingState = {
   shopId: 'grid-lab-01',
-  shopName: 'GRID // BARBER LAB 01',
-  shopAddress: 'Rua dos Pinheiros, 842 — Pinheiros, São Paulo - SP',
+  shopName: 'The Mayfair Atelier',
+  shopAddress: 'Rua dos Pinheiros, 842 — Jardins, São Paulo - SP',
   barberName: 'Mestre Diego R.',
   barberInitials: 'DR',
-  barberBench: 'BANCADA #01',
-  barberRating: '4.99',
-  barberCutsCount: 240,
-  dateLabel: 'HOJE • QUI 19 NOV',
+  barberBench: 'Bancada #01',
+  barberRating: '4.9',
+  barberCutsCount: 380,
+  dateLabel: 'Hoje, 19 Nov',
   startTime: '15:15',
   endTime: '16:05',
   totalDuration: 50,
@@ -55,7 +54,6 @@ export function CheckoutPage() {
   const stateBooking = location.state as CheckoutBookingState | null;
   const booking = stateBooking ?? DEFAULT_BOOKING;
 
-  // Countdown timer (04:48 = 288s)
   const [secondsLeft, setSecondsLeft] = useState(288);
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -67,15 +65,13 @@ export function CheckoutPage() {
   const timerDisplay =
     secondsLeft > 0
       ? `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
-      : 'EXPIRADO';
+      : 'Expirado';
 
-  // Guest identification state (only needed when !isAuthenticated)
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Notes & chips
   const [selectedChips, setSelectedChips] = useState<string[]>([
     'Fade Baixo 0.5',
     'Barba Alinhada na Navalha',
@@ -84,14 +80,11 @@ export function CheckoutPage() {
     'Degradê baixo na 0.5 mantendo volume natural em cima. Acabamento fino nas têmporas e toalha extra quente na barba.',
   );
 
-  // Payment method
   const [paymentMethod, setPaymentMethod] = useState<'bench' | 'pix' | 'card'>('bench');
-
-  // Booking confirmation status
   const [bookingStatus, setBookingStatus] = useState<'idle' | 'submitting' | 'confirmed'>('idle');
 
   const finalPrice = paymentMethod === 'pix' ? booking.totalPrice * 0.95 : booking.totalPrice;
-  const displayClientName = isAuthenticated && user ? user.fullName : guestName.trim() || 'CONVIDADO';
+  const displayClientName = isAuthenticated && user ? user.fullName : guestName.trim() || 'Convidado';
 
   function toggleChip(chip: string) {
     setSelectedChips((prev) => {
@@ -123,360 +116,220 @@ export function CheckoutPage() {
     setBookingStatus('submitting');
     setTimeout(() => {
       setBookingStatus('confirmed');
-    }, 900);
+    }, 800);
   }
 
   return (
-    <div className="min-h-screen bg-surface-variant text-on-surface flex flex-col">
-      {/* Checkout Header */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-white border-b-[1.5px] border-on-surface">
-        <div className="h-16 w-full px-6 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-3 border-r-[1.5px] border-on-surface pr-6">
-              <span className="w-3 h-3 bg-primary block" />
-              <span className="font-headline font-bold text-lg tracking-wider text-on-surface uppercase">
-                CLIPPER<span className="text-primary">//</span>HUB.v2
-              </span>
-            </Link>
-            <div className="hidden md:flex items-center gap-2 font-mono text-xs text-on-surface-variant tracking-tight">
-              <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
-              <span>RADAR: ONLINE</span>
-              <span className="text-on-surface/30">/</span>
-              <span>SYS_LATENCY: 12ms</span>
-            </div>
+    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
+      {/* Sober Checkout Header */}
+      <header className="fixed top-0 left-0 w-full z-50 bg-surface-paper/90 backdrop-blur-xl border-b border-outline">
+        <div className="h-16 max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="flex items-center gap-1.5 font-headline font-semibold text-xl text-primary tracking-tight"
+          >
+            <span>Clipper</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
+          </Link>
+
+          <div className="hidden md:flex items-center gap-3 text-xs font-medium text-on-surface-variant">
+            <span>01. Serviços ✓</span>
+            <span>/</span>
+            <span>02. Profissional ✓</span>
+            <span>/</span>
+            <span className="text-primary font-semibold">03. Confirmação</span>
           </div>
 
-          <nav className="hidden lg:flex items-center border-[1.5px] border-on-surface divide-x-[1.5px] divide-on-surface text-xs font-mono tracking-wider uppercase">
-            <Link
-              to={`/barbearia/${booking.shopId}`}
-              className="px-4 py-2 text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5"
-            >
-              <span>01</span>
-              <span>SERVIÇOS</span>
-            </Link>
-            <Link
-              to={`/barbearia/${booking.shopId}`}
-              className="px-4 py-2 text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5"
-            >
-              <span>02</span>
-              <span>BARBEIRO</span>
-            </Link>
-            <Link
-              to={`/barbearia/${booking.shopId}`}
-              className="px-4 py-2 text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5"
-            >
-              <span>03</span>
-              <span>HORÁRIO</span>
-            </Link>
-            <span className="px-4 py-2 bg-on-surface text-white font-bold flex items-center gap-1.5">
-              <span>04</span>
-              <span>CHECKOUT</span>
-            </span>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center border-[1.5px] border-on-surface px-3 py-1.5 bg-white text-xs font-mono font-bold text-on-surface uppercase gap-2">
-              <span className="text-primary">UNIT:</span>
-              <span>{booking.shopId.toUpperCase()}</span>
-            </div>
-            <Link
-              to={isAuthenticated ? '/dashboard' : '/login'}
-              className="w-8 h-8 rounded-full bg-primary flex items-center justify-center border-[1.5px] border-on-surface"
-            >
-              <User className="w-4 h-4 text-white" />
-            </Link>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline text-xs font-medium">
+            <Timer className="w-3.5 h-3.5 text-accent" />
+            <span className="text-on-surface-variant">Reserva segura:</span>
+            <span className="font-mono font-semibold text-primary">{timerDisplay}</span>
           </div>
         </div>
       </header>
 
-      <main className="w-full pt-16 flex-1 flex flex-col">
-        {/* Telemetry Sub-Navigation Bar */}
-        <section className="w-full bg-white border-b-[1.5px] border-on-surface px-4 lg:px-8 py-3 select-none">
-          <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <Link
-              to={`/barbearia/${booking.shopId}`}
-              className="flex items-center gap-2 font-mono text-xs font-bold text-on-surface hover:text-primary transition-colors group"
-            >
-              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-              <span>VOLTAR PARA A GRADE DE HORÁRIOS</span>
-            </Link>
+      <main className="w-full pt-16 flex-1">
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-8">
+          <Link
+            to={`/barbearia/${booking.shopId}`}
+            className="inline-flex items-center gap-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Voltar para seleção de horários</span>
+          </Link>
 
-            {/* Progress Telemetry Stepper */}
-            <div className="flex items-center font-mono text-xs tracking-tight overflow-x-auto py-1">
-              <div className="flex items-center gap-1.5 text-on-surface-variant/70">
-                <span className="w-4 h-4 bg-on-surface/10 text-on-surface flex items-center justify-center font-bold text-[10px]">
-                  01
-                </span>
-                <span>SERVIÇOS</span>
-                <span className="text-live font-bold">✓</span>
-              </div>
-              <span className="mx-3 text-on-surface/30">──────</span>
-              <div className="flex items-center gap-1.5 text-on-surface-variant/70">
-                <span className="w-4 h-4 bg-on-surface/10 text-on-surface flex items-center justify-center font-bold text-[10px]">
-                  02
-                </span>
-                <span>BANCADA &amp; BARBEIRO</span>
-                <span className="text-live font-bold">✓</span>
-              </div>
-              <span className="mx-3 text-on-surface/30">──────</span>
-              <div className="flex items-center gap-2 bg-on-surface text-white px-2.5 py-1 font-bold">
-                <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                <span className="tracking-wider">03 CONFIRMAÇÃO 15S</span>
-              </div>
-            </div>
-
-            {/* Live Slot Lock Monospace Badge */}
-            <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-variant px-3 py-1.5 font-mono text-xs font-bold">
-              <Timer className="w-4 h-4 text-primary" />
-              <span className="text-on-surface-variant">SLOT TRAVADO POR:</span>
-              <span
-                className={`px-1.5 py-0.5 tracking-wider font-bold ${
-                  secondsLeft === 0 ? 'bg-primary text-white' : 'bg-on-surface text-white'
-                }`}
-              >
-                {timerDisplay}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Architectural 2-Column Swiss Grid Layout */}
-        <section className="w-full px-4 lg:px-8 py-8 lg:py-10 flex-1">
           <form
             onSubmit={handleConfirmBooking}
-            className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
           >
-            {/* LEFT COLUMN: Configuration & Guest/Auth Form (7 Cols) */}
+            {/* LEFT COLUMN */}
             <div className="lg:col-span-7 flex flex-col gap-6">
-              {/* BLOCK 01: Slot Allocation Protocol */}
-              <div className="bg-white border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] overflow-hidden">
-                <div className="bg-surface-variant border-b-[1.5px] border-on-surface px-6 py-2.5 flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-on-surface">
-                    <span className="w-2 h-2 bg-primary inline-block" />
-                    <span>PROTOCOLO DE ALOCAÇÃO #SLOT-9021</span>
+              {/* Block 1: Summary */}
+              <div className="bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div>
+                    <span className="text-xs font-semibold text-accent uppercase tracking-wider">
+                      Local selecionado
+                    </span>
+                    <h1 className="font-headline font-semibold text-2xl text-primary mt-0.5">
+                      {booking.shopName}
+                    </h1>
+                    <p className="text-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 shrink-0" />
+                      <span>{booking.shopAddress}</span>
+                    </p>
                   </div>
-                  <span className="font-mono text-[11px] text-on-surface-variant uppercase tracking-tight">
-                    STATUS: LOCKED // IN-PIPELINE
+                  <span className="px-3 py-1 rounded-full bg-live/10 text-live text-xs font-medium self-start">
+                    ● Horário disponível
                   </span>
                 </div>
 
-                <div className="p-6 md:p-8 flex flex-col gap-6">
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-outline">
+                  <div className="p-4 rounded-xl bg-surface-container-low flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center font-headline font-semibold text-sm shrink-0">
+                      {booking.barberInitials}
+                    </div>
                     <div>
-                      <span className="font-mono text-xs text-primary font-bold tracking-widest uppercase block mb-1">
-                        LOCALIZAÇÃO &amp; UNIDADE
-                      </span>
-                      <h1 className="font-headline font-bold text-2xl md:text-3xl text-on-surface tracking-tight uppercase">
-                        {booking.shopName}
-                      </h1>
-                      <p className="font-body text-sm text-on-surface-variant mt-1 flex items-center gap-1.5">
-                        <MapPin className="w-4 h-4 text-on-surface shrink-0" />
-                        <span>{booking.shopAddress}</span>
-                      </p>
-                    </div>
-                    <div className="border-[1.5px] border-on-surface p-3 bg-surface-variant flex md:flex-col items-center justify-between gap-2 shrink-0">
-                      <span className="font-mono text-[10px] uppercase font-bold text-on-surface-variant">
-                        BANCADA ALOCADA
-                      </span>
-                      <span className="font-headline font-bold text-xl text-primary">
-                        {booking.barberBench}
-                      </span>
+                      <div className="text-[11px] text-on-surface-variant">Profissional</div>
+                      <div className="font-headline font-semibold text-sm text-primary">
+                        {booking.barberName}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                    <div className="border-[1.5px] border-on-surface p-4 bg-white flex items-center gap-3">
-                      <div className="w-12 h-12 bg-on-surface text-white flex items-center justify-center font-headline font-bold text-lg border-[1.5px] border-on-surface shrink-0">
-                        {booking.barberInitials}
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-mono text-[10px] text-on-surface-variant uppercase font-bold">
-                          PROFISSIONAL TITULAR
-                        </span>
-                        <span className="font-headline font-bold text-base text-on-surface truncate">
-                          {booking.barberName}
-                        </span>
-                        {booking.barberRating && (
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-primary text-xs font-mono font-bold">
-                              ★ {booking.barberRating}
-                            </span>
-                            <span className="text-[11px] font-mono text-on-surface-variant">
-                              ({booking.barberCutsCount ?? 240} cortes avaliados)
-                            </span>
-                          </div>
-                        )}
-                      </div>
+                  <div className="p-4 rounded-xl bg-surface-container-low flex flex-col justify-center">
+                    <div className="text-[11px] text-on-surface-variant">Data e janela</div>
+                    <div className="font-semibold text-sm text-primary mt-0.5">
+                      {booking.dateLabel} • {booking.startTime} – {booking.endTime}
                     </div>
-
-                    <div className="border-[1.5px] border-on-surface p-4 bg-white flex flex-col justify-center">
-                      <span className="font-mono text-[10px] text-on-surface-variant uppercase font-bold">
-                        JANELA DE HORÁRIO PRECISO
-                      </span>
-                      <span className="font-mono font-bold text-base text-on-surface tracking-tight mt-0.5">
-                        {booking.dateLabel} • {booking.startTime} → {booking.endTime}
-                      </span>
-                      <span className="font-mono text-[11px] text-primary font-bold mt-1">
-                        DURAÇÃO TOTAL: {booking.totalDuration} MINUTOS
-                      </span>
+                    <div className="text-xs text-accent font-medium mt-0.5">
+                      Duração total: {booking.totalDuration} minutos
                     </div>
-                  </div>
-
-                  <div className="bg-surface-variant border-[1.5px] border-on-surface p-3 flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-live animate-pulse shrink-0" />
-                    <span className="font-mono text-xs text-on-surface font-medium tracking-tight">
-                      SINCRONIZADO VIA WEBSOCKET // ZERO CONFLITO NA GRADE EM TEMPO REAL
-                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* BLOCK 02: IDENTIFICAÇÃO (CONVIDADO SEM CONTA OU CONTA CLIPPER) */}
-              <div className="bg-white border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] p-6 md:p-8 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-on-surface/15 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-primary inline-block" />
-                    <h2 className="font-headline font-bold text-sm tracking-wider uppercase text-on-surface">
-                      IDENTIFICAÇÃO DO CLIENTE
-                    </h2>
-                  </div>
-
+              {/* Block 2: Guest vs Authenticated Identification */}
+              <div className="bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-headline font-semibold text-lg text-primary">
+                    Seus dados
+                  </h2>
                   {isAuthenticated && user ? (
-                    <span className="font-mono text-[11px] font-bold text-live bg-live/10 border border-live px-2 py-0.5 uppercase">
-                      ✓ CONTA CONECTADA
+                    <span className="px-3 py-1 rounded-full bg-live/10 text-live text-xs font-medium">
+                      ✓ Conta conectada
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] font-bold text-primary bg-primary/10 border border-primary px-2 py-0.5 uppercase">
-                      SEM CONTA OU LOGIN RÁPIDO
+                    <span className="text-xs text-on-surface-variant">
+                      Reserve sem conta ou faça login
                     </span>
                   )}
                 </div>
 
                 {isAuthenticated && user ? (
-                  <div className="p-4 bg-surface-container-low border-[1.5px] border-live flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="font-mono text-xs font-bold text-live uppercase">
-                        ● DADOS PREENCHIDOS AUTOMATICAMENTE PELA SUA CONTA
-                      </div>
-                      <div className="font-headline font-bold text-base text-on-surface">
+                  <div className="p-4 rounded-xl bg-surface-container-low border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="font-headline font-semibold text-sm text-primary">
                         {user.fullName}
                       </div>
-                      <div className="font-mono text-xs text-on-surface-variant">{user.email}</div>
+                      <div className="text-xs text-on-surface-variant mt-0.5">{user.email}</div>
                     </div>
-                    <span className="font-mono text-[11px] font-bold bg-white border border-on-surface px-3 py-1.5 text-on-surface shrink-0">
-                      NENHUM FORMULÁRIO NECESSÁRIO ✓
+                    <span className="text-xs font-medium text-live">
+                      Dados preenchidos automaticamente ✓
                     </span>
                   </div>
                 ) : (
                   <div className="space-y-5">
-                    {/* Option Banner to Login / Create Account */}
-                    <div className="p-4 bg-surface-variant border-[1.5px] border-on-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="font-mono text-xs font-bold text-on-surface uppercase">
-                          JÁ TEM CONTA OU QUER CRIAR UMA AGORA?
+                    <div className="p-4 rounded-xl bg-surface-container-low border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <div className="text-sm font-medium text-primary">
+                          Já tem conta no Clipper?
                         </div>
-                        <p className="font-body text-xs text-on-surface-variant">
-                          Entrando na sua conta Clipper você não precisa preencher nenhum dado abaixo.
+                        <p className="text-xs text-on-surface-variant mt-0.5">
+                          Entrando na sua conta você não precisa preencher nenhum campo abaixo.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => navigate('/login', { state: { from: '/checkout' } })}
-                        className="px-4 py-2.5 bg-on-surface hover:bg-primary text-white font-mono text-xs font-bold uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-medium transition-colors shrink-0 cursor-pointer"
                       >
-                        ENTRAR / CRIAR CONTA ↗
+                        Entrar ou criar conta
                       </button>
                     </div>
 
-                    {/* Guest Form */}
-                    <div className="space-y-4">
-                      <div className="font-mono text-xs font-bold text-on-surface uppercase tracking-wider">
-                        OU CONTINUE SEM CONTA PREENCHENDO SEUS DADOS:
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <label className="flex flex-col gap-1.5">
-                          <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                            NOME COMPLETO *
-                          </span>
-                          <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                            <User className="w-4 h-4 text-primary shrink-0" />
-                            <input
-                              type="text"
-                              required
-                              value={guestName}
-                              onChange={(e) => setGuestName(e.target.value)}
-                              placeholder="Ex: Guilherme Silva"
-                              className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
-                            />
-                          </div>
-                        </label>
-
-                        <label className="flex flex-col gap-1.5">
-                          <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                            NÚMERO / WHATSAPP *
-                          </span>
-                          <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                            <Phone className="w-4 h-4 text-primary shrink-0" />
-                            <input
-                              type="tel"
-                              required
-                              value={guestPhone}
-                              onChange={(e) => setGuestPhone(e.target.value)}
-                              placeholder="(11) 99999-9999"
-                              className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
-                            />
-                          </div>
-                        </label>
-                      </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="text-xs font-medium text-on-surface-variant">
+                          Nome completo *
+                        </span>
+                        <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                          <User className="w-4 h-4 text-on-surface-variant shrink-0" />
+                          <input
+                            type="text"
+                            required
+                            value={guestName}
+                            onChange={(e) => setGuestName(e.target.value)}
+                            placeholder="Ex: Guilherme Silva"
+                            className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
+                          />
+                        </div>
+                      </label>
 
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[11px] font-bold uppercase text-on-surface">
-                          E-MAIL PARA RECEBER O DIGITAL PASS *
+                        <span className="text-xs font-medium text-on-surface-variant">
+                          Número / WhatsApp *
                         </span>
-                        <div className="flex items-center gap-2 border-[1.5px] border-on-surface bg-surface-container-low px-3 py-2.5 focus-within:border-primary focus-within:bg-white">
-                          <Mail className="w-4 h-4 text-primary shrink-0" />
+                        <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                          <Phone className="w-4 h-4 text-on-surface-variant shrink-0" />
                           <input
-                            type="email"
+                            type="tel"
                             required
-                            value={guestEmail}
-                            onChange={(e) => setGuestEmail(e.target.value)}
-                            placeholder="voce@email.com"
-                            className="w-full bg-transparent font-mono text-xs text-on-surface font-semibold focus:outline-none"
+                            value={guestPhone}
+                            onChange={(e) => setGuestPhone(e.target.value)}
+                            placeholder="(11) 99999-9999"
+                            className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                           />
                         </div>
                       </label>
                     </div>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-xs font-medium text-on-surface-variant">
+                        E-mail para receber o comprovante *
+                      </span>
+                      <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
+                        <Mail className="w-4 h-4 text-on-surface-variant shrink-0" />
+                        <input
+                          type="email"
+                          required
+                          value={guestEmail}
+                          onChange={(e) => setGuestEmail(e.target.value)}
+                          placeholder="voce@email.com"
+                          className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
+                        />
+                      </div>
+                    </label>
                   </div>
                 )}
 
                 {formError && (
-                  <div className="p-3 bg-primary/10 border-[1.5px] border-primary font-mono text-xs font-bold text-primary">
-                    ⚠ {formError}
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                    {formError}
                   </div>
                 )}
               </div>
 
-              {/* BLOCK 03: Bench Visagism Notes & Quick Directives */}
-              <div className="bg-white border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] p-6 md:p-8">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-on-surface inline-block" />
-                    <h2 className="font-headline font-bold text-sm tracking-wider uppercase text-on-surface">
-                      NOTAS PARA A BANCADA // INSTRUÇÕES DE CORTE &amp; VISAGISMO
-                    </h2>
-                  </div>
-                  <span className="font-mono text-xs text-on-surface-variant uppercase">
-                    [OPCIONAL]
-                  </span>
+              {/* Block 3: Notes */}
+              <div className="bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-headline font-semibold text-lg text-primary">
+                    Notas para o barbeiro
+                  </h2>
+                  <span className="text-xs text-on-surface-variant">Opcional</span>
                 </div>
 
-                <p className="font-body text-xs text-on-surface-variant mb-4">
-                  Selecione parâmetros rápidos de personalização ou descreva preferências específicas
-                  para a execução pelo barbeiro.
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-4">
+                <div className="flex flex-wrap gap-2">
                   {VISAGISM_CHIPS.map((chip) => {
                     const isSelected = selectedChips.includes(chip);
                     return (
@@ -484,10 +337,10 @@ export function CheckoutPage() {
                         key={chip}
                         type="button"
                         onClick={() => toggleChip(chip)}
-                        className={`border-[1.5px] border-on-surface px-3 py-1 font-mono text-xs font-bold transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-on-surface text-white hover:bg-primary hover:border-primary'
-                            : 'bg-white text-on-surface hover:border-primary hover:text-primary'
+                            ? 'bg-primary text-white'
+                            : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
                         }`}
                       >
                         {isSelected ? `✓ ${chip}` : `+ ${chip}`}
@@ -496,36 +349,27 @@ export function CheckoutPage() {
                   })}
                 </div>
 
-                <div className="relative">
-                  <textarea
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Adicione observações de visagismo, altura do fade, preferência de bebida..."
-                    className="w-full bg-surface-variant border-[1.5px] border-on-surface p-3 font-mono text-xs text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-colors resize-none leading-relaxed"
-                  />
-                  <div className="mt-1 text-right font-mono text-[10px] text-on-surface-variant font-bold">
-                    STREAM: BENCH-DIRECT-INPUT
-                  </div>
-                </div>
+                <textarea
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Adicione preferências de corte, altura do fade ou bebida..."
+                  className="w-full rounded-xl bg-surface-container-low/60 border border-outline p-3.5 text-sm text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-colors resize-none"
+                />
               </div>
 
-              {/* BLOCK 04: Payment Protocol Selection */}
-              <div className="bg-white border-[1.5px] border-on-surface shadow-[3px_3px_0px_#090D16] p-6 md:p-8">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="w-2 h-2 bg-primary inline-block" />
-                  <h2 className="font-headline font-bold text-sm tracking-wider uppercase text-on-surface">
-                    FORMA DE PAGAMENTO &amp; PROTOCOLO DE CHECK-IN
-                  </h2>
-                </div>
+              {/* Block 4: Payment */}
+              <div className="bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-4">
+                <h2 className="font-headline font-semibold text-lg text-primary">
+                  Forma de pagamento
+                </h2>
 
                 <div className="flex flex-col gap-3">
-                  {/* Option 1: Bench */}
                   <label
-                    className={`cursor-pointer border-[1.5px] p-4 flex items-start gap-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border p-4 flex items-start gap-3.5 transition-all ${
                       paymentMethod === 'bench'
-                        ? 'border-primary bg-white'
-                        : 'border-on-surface bg-surface-variant/30 hover:bg-white'
+                        ? 'border-primary bg-surface-container-low/40'
+                        : 'border-outline hover:border-primary/40'
                     }`}
                   >
                     <input
@@ -533,32 +377,23 @@ export function CheckoutPage() {
                       name="payment_method"
                       checked={paymentMethod === 'bench'}
                       onChange={() => setPaymentMethod('bench')}
-                      className="mt-1 accent-primary cursor-pointer w-4 h-4"
+                      className="mt-1 accent-primary cursor-pointer"
                     />
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="font-headline font-bold text-sm text-on-surface uppercase tracking-tight">
-                          Pagar na Barbearia (Zero Cobrança Prévia)
-                        </span>
-                        {paymentMethod === 'bench' && (
-                          <span className="font-mono text-[10px] bg-primary text-white px-2 py-0.5 font-bold uppercase">
-                            [✓ SELECIONADO]
-                          </span>
-                        )}
+                    <div className="flex-1">
+                      <div className="font-medium text-sm text-primary">
+                        Pagar na barbearia (Zero cobrança prévia)
                       </div>
-                      <p className="font-body text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-                        Pague diretamente na bancada via Pix, Cartão de Débito ou Crédito após o
-                        término do serviço. Zero trava no cartão no ato da reserva.
+                      <p className="text-xs text-on-surface-variant mt-1">
+                        Pague diretamente no estúdio via Pix ou cartão após o atendimento.
                       </p>
                     </div>
                   </label>
 
-                  {/* Option 2: Pix */}
                   <label
-                    className={`cursor-pointer border-[1.5px] p-4 flex items-start gap-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border p-4 flex items-start gap-3.5 transition-all ${
                       paymentMethod === 'pix'
-                        ? 'border-primary bg-white'
-                        : 'border-on-surface bg-surface-variant/30 hover:bg-white'
+                        ? 'border-primary bg-surface-container-low/40'
+                        : 'border-outline hover:border-primary/40'
                     }`}
                   >
                     <input
@@ -566,37 +401,28 @@ export function CheckoutPage() {
                       name="payment_method"
                       checked={paymentMethod === 'pix'}
                       onChange={() => setPaymentMethod('pix')}
-                      className="mt-1 accent-primary cursor-pointer w-4 h-4"
+                      className="mt-1 accent-primary cursor-pointer"
                     />
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-headline font-bold text-sm text-on-surface uppercase tracking-tight">
-                            Pix Instantâneo (Check-out Expresso)
-                          </span>
-                          <span className="font-mono text-[10px] bg-live/15 text-live px-1.5 py-0.5 font-bold">
-                            -5% OFF
-                          </span>
-                        </div>
-                        {paymentMethod === 'pix' && (
-                          <span className="font-mono text-[10px] bg-primary text-white px-2 py-0.5 font-bold uppercase">
-                            [✓ SELECIONADO]
-                          </span>
-                        )}
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm text-primary">
+                          Pix Instantâneo
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-live/10 text-live text-[11px] font-medium">
+                          -5% OFF
+                        </span>
                       </div>
-                      <p className="font-body text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-                        Gera QR Code imediato com 5% de desconto de pontualidade. Saída express
-                        liberada sem fila de caixa na recepção.
+                      <p className="text-xs text-on-surface-variant mt-1">
+                        Confirmação imediata e saída rápida sem passar no caixa.
                       </p>
                     </div>
                   </label>
 
-                  {/* Option 3: Saved Card */}
                   <label
-                    className={`cursor-pointer border-[1.5px] p-4 flex items-start gap-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border p-4 flex items-start gap-3.5 transition-all ${
                       paymentMethod === 'card'
-                        ? 'border-primary bg-white'
-                        : 'border-on-surface bg-surface-variant/30 hover:bg-white'
+                        ? 'border-primary bg-surface-container-low/40'
+                        : 'border-outline hover:border-primary/40'
                     }`}
                   >
                     <input
@@ -604,179 +430,98 @@ export function CheckoutPage() {
                       name="payment_method"
                       checked={paymentMethod === 'card'}
                       onChange={() => setPaymentMethod('card')}
-                      className="mt-1 accent-primary cursor-pointer w-4 h-4"
+                      className="mt-1 accent-primary cursor-pointer"
                     />
-                    <div className="flex-1 flex flex-col">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <span className="font-headline font-bold text-sm text-on-surface uppercase tracking-tight">
-                          Cartão de Crédito (Cobrança Pós-Check-in)
-                        </span>
-                        {paymentMethod === 'card' && (
-                          <span className="font-mono text-[10px] bg-primary text-white px-2 py-0.5 font-bold uppercase">
-                            [✓ SELECIONADO]
-                          </span>
-                        )}
+                    <div className="flex-1">
+                      <div className="font-medium text-sm text-primary">
+                        Cartão de Crédito (pós check-in)
                       </div>
-                      <p className="font-body text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-                        Cobrança processada apenas após a confirmação física do seu check-in na
-                        cadeira do barbeiro.
+                      <p className="text-xs text-on-surface-variant mt-1">
+                        Cobrança processada apenas após a confirmação na cadeira.
                       </p>
                     </div>
                   </label>
                 </div>
               </div>
 
-              {/* BLOCK 05: Clipper Policy Guarantee */}
-              <div className="border-[1.5px] border-on-surface bg-white p-4 md:p-5 flex items-start gap-4 font-mono">
-                <div className="w-8 h-8 bg-on-surface text-white flex items-center justify-center shrink-0 border-[1.5px] border-on-surface">
-                  <ShieldCheck className="w-4 h-4 text-live" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-on-surface uppercase tracking-wider">
-                    GARANTIA DE PONTUALIDADE &amp; CANCELAMENTO FLEXÍVEL CLIPPER
-                  </span>
-                  <p className="text-[11px] text-on-surface-variant mt-1 leading-relaxed">
-                    Cancelamento ou reagendamento sem custo com 1-clique até 2 horas antes do
-                    horário. Tolerância de bancada de 10 minutos assegurada por SLA de telemetria.
-                  </p>
-                </div>
+              <div className="rounded-xl bg-surface-container-low border border-outline p-4 flex items-start gap-3 text-xs text-on-surface-variant">
+                <ShieldCheck className="w-4 h-4 text-live shrink-0 mt-0.5" />
+                <span>
+                  Cancelamento ou reagendamento gratuito até 2 horas antes do horário marcado.
+                </span>
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Digital Boarding Pass Ticket Preview (5 Cols) */}
-            <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col">
-              <div className="bg-white border-[1.5px] border-on-surface shadow-[4px_4px_0px_#090D16] relative">
-                {/* Boarding Pass Header Stamp */}
-                <div className="bg-on-surface text-white p-5 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 bg-primary block" />
-                    <span className="font-headline font-bold text-sm md:text-base tracking-wider uppercase">
-                      CLIPPER // DIGITAL PASS
-                    </span>
+            {/* RIGHT COLUMN: Digital Pass */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <div className="bg-surface-paper border border-outline rounded-2xl shadow-[0_8px_28px_-4px_rgba(25,31,40,0.06)] overflow-hidden">
+                <div className="bg-primary text-white p-5 flex items-center justify-between">
+                  <div>
+                    <div className="text-[11px] text-slate-300">Passe Digital</div>
+                    <div className="font-headline font-semibold text-base">
+                      Clipper Pass #CLP-8942
+                    </div>
                   </div>
-                  <span className="font-mono text-xs font-bold text-primary tracking-widest">
-                    #CLP-8942
+                  <span className="px-2.5 py-1 rounded-full bg-white/10 font-mono text-xs">
+                    {booking.startTime}
                   </span>
                 </div>
 
-                {/* Ticket Sub-grid Metadata */}
-                <div className="grid grid-cols-3 border-b-[1.5px] border-on-surface divide-x-[1.5px] divide-on-surface bg-surface-variant font-mono text-[11px]">
-                  <div className="p-3 flex flex-col">
-                    <span className="text-on-surface-variant text-[9px] uppercase font-bold">
-                      CLIENTE
-                    </span>
-                    <span className="font-bold text-on-surface mt-0.5 truncate uppercase">
+                <div className="grid grid-cols-3 border-b border-outline divide-x divide-outline bg-surface-container-low text-xs">
+                  <div className="p-3">
+                    <div className="text-[10px] text-on-surface-variant">Cliente</div>
+                    <div className="font-medium text-primary truncate mt-0.5">
                       {displayClientName}
-                    </span>
+                    </div>
                   </div>
-                  <div className="p-3 flex flex-col">
-                    <span className="text-on-surface-variant text-[9px] uppercase font-bold">
-                      STATUS
-                    </span>
-                    <span
-                      className={`font-bold mt-0.5 ${
-                        bookingStatus === 'confirmed' ? 'text-live' : 'text-primary'
+                  <div className="p-3">
+                    <div className="text-[10px] text-on-surface-variant">Status</div>
+                    <div
+                      className={`font-medium mt-0.5 ${
+                        bookingStatus === 'confirmed' ? 'text-live' : 'text-accent'
                       }`}
                     >
-                      {bookingStatus === 'confirmed' ? 'CONFIRMADO ✓' : 'PRÉ-RESERVA'}
-                    </span>
+                      {bookingStatus === 'confirmed' ? 'Confirmado' : 'Pré-reserva'}
+                    </div>
                   </div>
-                  <div className="p-3 flex flex-col">
-                    <span className="text-on-surface-variant text-[9px] uppercase font-bold">
-                      CHECK-IN
-                    </span>
-                    <span className="font-bold text-on-surface mt-0.5">{booking.startTime}</span>
+                  <div className="p-3">
+                    <div className="text-[10px] text-on-surface-variant">Duração</div>
+                    <div className="font-medium text-primary mt-0.5">
+                      {booking.totalDuration} min
+                    </div>
                   </div>
                 </div>
 
-                {/* Services Breakdown */}
-                <div className="p-6 flex flex-col gap-4 font-mono text-xs">
-                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-                    DISCRIMINAÇÃO DOS SERVIÇOS &amp; ALOCAÇÃO
-                  </span>
-
-                  <div className="flex flex-col gap-3">
+                <div className="p-6 space-y-4 text-xs">
+                  <div className="space-y-2.5 pb-4 border-b border-outline">
                     {booking.services.map((srv) => (
-                      <div
-                        key={srv.id}
-                        className="flex items-center justify-between gap-2 border-b-[1.5px] border-dashed border-on-surface/20 pb-2"
-                      >
-                        <div className="flex flex-col">
-                          <span className="font-bold text-on-surface">{srv.name}</span>
-                          <span className="text-[10px] text-on-surface-variant">
-                            Slot alocado: {srv.durationMin} minutos
-                          </span>
-                        </div>
-                        <span className="font-bold text-on-surface shrink-0">
-                          {formatBRL(srv.price)}
-                        </span>
+                      <div key={srv.id} className="flex items-center justify-between">
+                        <span className="text-on-surface-variant">{srv.name}</span>
+                        <span className="font-medium text-on-surface">{formatBRL(srv.price)}</span>
                       </div>
                     ))}
-
-                    <div className="flex items-center justify-between gap-2 border-b-[1.5px] border-dashed border-on-surface/20 pb-2">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-on-surface">
-                          Buffer Técnico de Higienização
-                        </span>
-                        <span className="text-[10px] text-live font-bold">
-                          Intervalo preventivo (5 min)
-                        </span>
-                      </div>
-                      <span className="font-bold text-live shrink-0">R$ 0,00 [CORTESIA]</span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-on-surface">
-                          Taxa de Telemetria Clipper Hub
-                        </span>
-                        <span className="text-[10px] text-on-surface-variant">
-                          Garantia anti-overbooking
-                        </span>
-                      </div>
-                      <span className="font-bold text-on-surface-variant shrink-0">
-                        R$ 0,00 [ISENTO]
-                      </span>
-                    </div>
                   </div>
-                </div>
 
-                {/* Perforated Ticket Notches & Divider */}
-                <div className="relative w-full flex items-center py-2 overflow-hidden">
-                  <div className="w-6 h-6 rounded-full bg-surface-variant border-[1.5px] border-on-surface absolute -left-3.5 z-10" />
-                  <div className="w-full border-t-[1.5px] border-dashed border-on-surface mx-4" />
-                  <div className="w-6 h-6 rounded-full bg-surface-variant border-[1.5px] border-on-surface absolute -right-3.5 z-10" />
-                </div>
-
-                {/* Total Calculation Section */}
-                <div className="p-6 bg-white flex flex-col gap-4">
-                  <div className="flex items-end justify-between gap-2 flex-wrap">
+                  <div className="flex items-end justify-between">
                     <div>
-                      <span className="font-mono text-[10px] uppercase font-bold text-on-surface-variant block">
-                        VALOR TOTAL CONTRATADO
-                      </span>
-                      <span className="font-headline font-bold text-3xl md:text-4xl text-on-surface tracking-tight">
+                      <span className="text-xs text-on-surface-variant block">Total</span>
+                      <span className="font-headline font-semibold text-3xl text-primary">
                         {formatBRL(finalPrice)}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] font-bold text-primary bg-primary/10 border-[1.5px] border-primary px-2.5 py-1">
+                    <span className="text-[11px] font-medium text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-lg">
                       {paymentMethod === 'pix'
-                        ? 'PIX EXPRESSO (-5%)'
+                        ? 'Pix (-5%)'
                         : paymentMethod === 'card'
-                          ? 'CARTÃO PÓS-CHECK-IN'
-                          : 'PAGAMENTO NA BARBEARIA'}
+                          ? 'Cartão'
+                          : 'Na barbearia'}
                     </span>
                   </div>
 
-                  {/* Stylized Monochrome QR Code Radar Box */}
-                  <div className="border-[1.5px] border-on-surface p-4 bg-surface-variant flex flex-col items-center justify-center gap-3 relative">
-                    <div className="absolute top-2 left-2 w-3 h-3 border-t-[1.5px] border-l-[1.5px] border-on-surface" />
-                    <div className="absolute top-2 right-2 w-3 h-3 border-t-[1.5px] border-r-[1.5px] border-on-surface" />
-                    <div className="absolute bottom-2 left-2 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-on-surface" />
-                    <div className="absolute bottom-2 right-2 w-3 h-3 border-b-[1.5px] border-r-[1.5px] border-on-surface" />
-
-                    <div className="w-24 h-24 bg-white border-[1.5px] border-on-surface p-1.5 flex items-center justify-center">
-                      <svg className="w-full h-full text-on-surface" fill="currentColor" viewBox="0 0 100 100">
+                  {/* QR Code */}
+                  <div className="rounded-xl border border-outline p-4 bg-surface-container-low flex flex-col items-center gap-2.5">
+                    <div className="w-24 h-24 bg-white rounded-lg border border-outline p-1.5 flex items-center justify-center">
+                      <svg className="w-full h-full text-primary" fill="currentColor" viewBox="0 0 100 100">
                         <rect fill="currentColor" height="30" width="30" x="5" y="5" />
                         <rect fill="#FFFFFF" height="20" width="20" x="10" y="10" />
                         <rect fill="currentColor" height="10" width="10" x="15" y="15" />
@@ -788,130 +533,62 @@ export function CheckoutPage() {
                         <rect fill="currentColor" height="10" width="10" x="15" y="75" />
                         <rect height="6" width="6" x="42" y="10" />
                         <rect height="6" width="6" x="52" y="15" />
-                        <rect height="6" width="6" x="42" y="25" />
                         <rect height="12" width="12" x="45" y="45" />
-                        <rect height="8" width="6" x="20" y="45" />
-                        <rect height="6" width="8" x="70" y="45" />
                         <rect height="12" width="6" x="42" y="65" />
                         <rect height="6" width="10" x="65" y="65" />
-                        <rect height="8" width="8" x="80" y="75" />
                         <rect height="12" width="6" x="55" y="80" />
-                        <rect height="6" width="12" x="70" y="85" />
                       </svg>
                     </div>
-
-                    <div className="text-center font-mono">
-                      <span className="text-[11px] font-bold text-on-surface block">
-                        QR CODE DE CHECK-IN AUTOMÁTICO
-                      </span>
-                      <span className="text-[9px] text-on-surface-variant block mt-0.5">
-                        {bookingStatus === 'confirmed'
-                          ? 'LIBERADO PARA LEITURA NA BANCADA ✓'
-                          : 'ATIVADO IMEDIATAMENTE APÓS A CONFIRMAÇÃO'}
-                      </span>
-                    </div>
+                    <span className="text-[11px] font-medium text-on-surface-variant">
+                      {bookingStatus === 'confirmed'
+                        ? 'QR Code liberado para check-in ✓'
+                        : 'QR Code liberado após confirmação'}
+                    </span>
                   </div>
 
-                  {/* Primary Action Button */}
                   <button
                     type="submit"
                     disabled={bookingStatus === 'submitting'}
-                    className={`w-full font-headline font-bold text-base md:text-lg py-4 px-6 border-[1.5px] border-on-surface shadow-[4px_4px_0px_#090D16] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#090D16] transition-all flex items-center justify-center gap-3 uppercase tracking-wider cursor-pointer ${
+                    className={`w-full py-3.5 px-6 rounded-xl text-white text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer ${
                       bookingStatus === 'confirmed'
-                        ? 'bg-live text-white'
+                        ? 'bg-live'
                         : bookingStatus === 'submitting'
-                          ? 'bg-on-surface text-white'
-                          : 'bg-primary hover:bg-[#e04400] text-white'
+                          ? 'bg-primary'
+                          : 'bg-accent hover:opacity-90'
                     }`}
                   >
                     {bookingStatus === 'submitting' ? (
                       <>
                         <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>TRANSMITINDO TELEMETRIA...</span>
+                        <span>Confirmando...</span>
                       </>
                     ) : bookingStatus === 'confirmed' ? (
                       <>
-                        <CheckCircle2 className="w-5 h-5" />
-                        <span>RESERVA CONCLUÍDA • #CLP-8942</span>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Reserva confirmada • #CLP-8942</span>
                       </>
                     ) : (
-                      <>
-                        <span>CONFIRMAR RESERVA EM 15s</span>
-                        <Zap className="w-5 h-5" />
-                      </>
+                      <span>Confirmar reserva</span>
                     )}
                   </button>
 
                   {bookingStatus === 'confirmed' && (
-                    <div className="p-3 bg-live/10 border border-live font-mono text-xs text-on-surface space-y-1">
-                      <div className="font-bold text-live">
-                        ✓ DIGITAL PASS ENVIADO COM SUCESSO
-                      </div>
-                      <div>
-                        Comprovante encaminhado para{' '}
-                        <strong>{isAuthenticated && user ? user.email : guestEmail}</strong>.
-                      </div>
+                    <div className="p-3 rounded-xl bg-live/10 text-live text-xs font-medium text-center">
+                      Comprovante enviado para{' '}
+                      {isAuthenticated && user ? user.email : guestEmail}
                     </div>
                   )}
 
-                  {/* Telemetry Micro-Notices */}
-                  <div className="flex flex-col gap-1.5 pt-2 font-mono text-[10px] text-on-surface-variant">
-                    <div className="flex items-center gap-2">
-                      <span className="text-primary font-bold">⚡</span>
-                      <span>
-                        Notificação de bancada enviada em &lt;100ms ao tablet de{' '}
-                        {booking.barberName}.
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Lock className="w-3 h-3 text-live shrink-0" />
-                      <span>
-                        Transação criptografada ponta a ponta • Protocolo Anti-Overbooking v2.4
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-on-surface-variant pt-1">
+                    <Lock className="w-3.5 h-3.5 text-live" />
+                    <span>Agenda sincronizada em tempo real com {booking.barberName}</span>
                   </div>
-                </div>
-
-                {/* Bottom Decorative Barcode Simulation Strip */}
-                <div className="bg-surface-variant border-t-[1.5px] border-on-surface p-3 flex items-center justify-between font-mono text-[9px] text-on-surface-variant overflow-hidden">
-                  <span>HASH: 8F02B-AA91-PINHEIROS</span>
-                  <div className="flex items-center gap-0.5 h-4 opacity-75">
-                    <span className="w-0.5 h-full bg-on-surface" />
-                    <span className="w-1.5 h-full bg-on-surface" />
-                    <span className="w-0.5 h-full bg-on-surface" />
-                    <span className="w-1 h-full bg-on-surface" />
-                    <span className="w-2 h-full bg-on-surface" />
-                    <span className="w-0.5 h-full bg-on-surface" />
-                    <span className="w-1.5 h-full bg-on-surface" />
-                    <span className="w-0.5 h-full bg-on-surface" />
-                    <span className="w-2 h-full bg-on-surface" />
-                    <span className="w-1 h-full bg-on-surface" />
-                  </div>
-                  <span>LOC: SP-BR // UTC-3</span>
                 </div>
               </div>
             </div>
           </form>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full bg-white border-t-[1.5px] border-on-surface py-6 font-mono text-xs mt-auto">
-        <div className="w-full px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4 text-on-surface-variant">
-            <span className="text-on-surface font-bold uppercase tracking-wider">
-              CLIPPER ENGINE v2.4.9
-            </span>
-            <span className="text-on-surface/20">|</span>
-            <span>ALL BOOKINGS PRECISION TIME-LOCKED</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <span className="text-on-surface-variant uppercase">HARDWARE_STATUS</span>
-            <span className="text-on-surface-variant uppercase">PROTOCOL_TERMS</span>
-            <span className="text-on-surface font-bold">© 2026 CLIPPER TECH GROUP</span>
-          </div>
         </div>
-      </footer>
+      </main>
     </div>
   );
 }

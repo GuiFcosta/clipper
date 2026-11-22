@@ -1,52 +1,31 @@
-export interface BenchSlot {
-  time: string;
+export type StyleCategory = 'todos' | 'classica' | 'street' | 'minimalista';
+
+export interface MapPinItem {
+  id: string;
+  shopId: string;
   label: string;
-  status: 'available' | 'occupied' | 'highlight';
+  fullName: string;
+  styleLabel: string;
+  neighborhood: string;
+  rating: string;
+  nextSlot: string;
+  imageUrl: string;
+  posClass: string;
 }
 
-export interface LiveBarberBench {
+export interface ShowcaseBarbershop {
   id: string;
-  initials: string;
   name: string;
-  specialty: string;
-  benchLabel: string;
-  benchHighlight?: boolean;
-  slots: BenchSlot[];
-}
-
-export interface BarbershopSlot {
-  time: string;
-  variant: 'primary' | 'live' | 'default';
-  badge?: string;
-}
-
-export interface PartnerBarbershop {
-  id: string;
-  hubCode: string;
-  name: string;
-  address: string;
   neighborhood: string;
   distanceLabel: string;
-  isUrgentDistance?: boolean;
-  availableBenches: number;
-  totalBenches: number;
-  isLastSpot?: boolean;
-  priceLabel: string;
+  styleTag: string;
+  category: Exclude<StyleCategory, 'todos'>;
   rating: string;
   reviewsCount: string;
+  bio: string;
+  startingPrice: string;
   imageUrl: string;
-  imageAlt: string;
-  slots: BarbershopSlot[];
-  categories: string[];
-}
-
-export interface EngineModule {
-  code: string;
-  title: string;
-  description: string;
-  detailsTitle: string;
-  details: string[];
-  icon: 'sync' | 'hourglass' | 'bell';
+  slots: string[];
 }
 
 export interface CityCoverage {
@@ -54,222 +33,115 @@ export interface CityCoverage {
   slots: number;
 }
 
-export const HERO_METRICS = [
+export const HERO_FILTER_PILLS: { id: StyleCategory; label: string }[] = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'classica', label: 'Clássica & Speakeasy' },
+  { id: 'street', label: 'Despojada & Street' },
+  { id: 'minimalista', label: 'Minimalista & Tech' },
+];
+
+export const HERO_MAP_PINS: MapPinItem[] = [
   {
-    label: 'Latência Check-in',
-    value: '15 seg',
-    sublabel: '● 1-CLICK DISPATCH',
-    subColor: 'text-live',
-    valueColor: 'text-on-surface',
+    id: 'dom-pedro',
+    shopId: 'grid-lab-01',
+    label: 'Dom Pedro • 15:15',
+    fullName: 'Barbearia Dom Pedro (Clássica)',
+    styleLabel: 'Clássica & Speakeasy',
+    neighborhood: 'Jardins',
+    rating: '4.9',
+    nextSlot: '15:15',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrDVUyPv5pc8r7MajDs5v2SCZ4PKsI4JKetfP3yCf7Dv4hYw54shaptgHTsWLPO3Ye-xNuIJME6To6Y1N0BuUMxUwL-PgtJgEiYC4iwRUhYkU6ae2FiFOPlSiNQavT2yYMywLFySMubHvZgQWqAmxP59uAXRkMMo90pBMu6d7H7gehktnNSsmI-4-uBCtf8NBUcXt_cXogCzFXjcvXDAXznMw36b9sK5vsxbk2zb72Y7y7QAPKt4cXY2mAEi',
+    posClass: 'top-[44%] left-[56%]',
   },
   {
-    label: 'Espera em Cadeiras',
-    value: '0 min',
-    sublabel: 'SLOT GARANTIDO',
-    subColor: 'text-slate-500',
-    valueColor: 'text-primary',
+    id: 'atelier-mono',
+    shopId: 'mono-grooming',
+    label: 'Atelier Mono • 16:15',
+    fullName: 'Mono Barber Lab (Minimalista)',
+    styleLabel: 'Minimalista & Tech',
+    neighborhood: 'Pinheiros',
+    rating: '5.0',
+    nextSlot: '16:15',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrCzJeYOiso62V8K1VbnL82eZUv4uWfffOFVNrQ45KoIHpzKbfBiaMg1TbfclLLtOZ00lbcLO5_8pMlh7IvAM2na7LNo89Tn5azRoHpvWTU3hISJkGG9r47oOzZapbJxn5H3BoL_JAak60Hp6hjetnGoHPdROPvK3HL_tfHNh_yMC5A38aQrus3hBEWDjD7IksaNUSsHs_ClDfx2kd_8KI20QZbdIbjn25KgMwNd2E-weUm9tMaY4t_zStUe',
+    posClass: 'top-[28%] left-[32%]',
   },
   {
-    label: 'Bancadas Tech',
-    value: '84 un.',
-    sublabel: 'SP METRÓPOLE',
-    subColor: 'text-live',
-    valueColor: 'text-on-surface',
+    id: 'mare-navalha',
+    shopId: 'kinetic-cuts',
+    label: 'Maré & Navalha • 15:00',
+    fullName: 'Maré & Vinil Studio (Street)',
+    styleLabel: 'Street & Vinil',
+    neighborhood: 'Vila Madalena',
+    rating: '4.8',
+    nextSlot: '15:00',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrApnL2z-TCuqsewM5DfSo-0jqNwuKnX_FuAJEOR_RWwYunm9FebEG0AbVGwio9iw1Yttp0QShqcgoMxa3O5-a5tX3bEP2zrb8XljfTK7SE-KhPLMgHPEZzZhsQdz_pDCNgywuTZT1v-Ut6X-Tl31awjxNivQ3H4Fidhu6NtKVcaAOQGQPbWRNutfGpo2WIMvo06GQWuYC2Tv-DG-h33JhZi5ZvbepDQN6_TMJqqzojqba4uumoER6LtXt8_',
+    posClass: 'top-[20%] left-[68%]',
   },
   {
-    label: 'Slots Hoje',
-    value: '6.840',
-    sublabel: '92% OCUPAÇÃO',
-    subColor: 'text-slate-500',
-    valueColor: 'text-on-surface',
+    id: 'mayfair',
+    shopId: 'vertice-studio',
+    label: 'Mayfair • 16:00',
+    fullName: 'The Mayfair Atelier (Clássica)',
+    styleLabel: 'Clássica & Speakeasy',
+    neighborhood: 'Itaim Bibi',
+    rating: '4.9',
+    nextSlot: '16:00',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrDVUyPv5pc8r7MajDs5v2SCZ4PKsI4JKetfP3yCf7Dv4hYw54shaptgHTsWLPO3Ye-xNuIJME6To6Y1N0BuUMxUwL-PgtJgEiYC4iwRUhYkU6ae2FiFOPlSiNQavT2yYMywLFySMubHvZgQWqAmxP59uAXRkMMo90pBMu6d7H7gehktnNSsmI-4-uBCtf8NBUcXt_cXogCzFXjcvXDAXznMw36b9sK5vsxbk2zb72Y7y7QAPKt4cXY2mAEi',
+    posClass: 'top-[58%] left-[34%]',
   },
 ];
 
-export const LIVE_BENCH_MATRIX: LiveBarberBench[] = [
-  {
-    id: 'diego-ramos',
-    initials: 'DR',
-    name: 'Diego Ramos',
-    specialty: 'Visagismo',
-    benchLabel: 'BANCADA #01',
-    benchHighlight: true,
-    slots: [
-      { time: '15:00', label: '15:00 [1-CLICK]', status: 'available' },
-      { time: '15:30', label: '15:30 [OCUP]', status: 'occupied' },
-      { time: '16:00', label: '16:00 [LIVRE]', status: 'available' },
-    ],
-  },
-  {
-    id: 'lucas-prado',
-    initials: 'LP',
-    name: 'Lucas "Navalha" Prado',
-    specialty: 'Fade & Freestyle',
-    benchLabel: 'BANCADA #03',
-    slots: [
-      { time: '15:15', label: '15:15 [OCUP]', status: 'occupied' },
-      { time: '15:45', label: '15:45 [RESERVAR]', status: 'highlight' },
-      { time: '16:15', label: '16:15 [LIVRE]', status: 'available' },
-    ],
-  },
-  {
-    id: 'alex-silva',
-    initials: 'AS',
-    name: 'Alex Silva',
-    specialty: 'Barboterapia',
-    benchLabel: 'BANCADA #04',
-    slots: [
-      { time: '15:00', label: '15:00 [LIVRE]', status: 'available' },
-      { time: '15:45', label: '15:45 [OCUP]', status: 'occupied' },
-      { time: '16:30', label: '16:30 [LIVRE]', status: 'available' },
-    ],
-  },
-];
-
-export const FILTER_CHIPS = [
-  { id: 'all', label: 'Todos os Spots (84)' },
-  { id: 'walk', label: '< 10 min a pé' },
-  { id: 'combo', label: 'Corte + Barba' },
-  { id: 'late', label: 'Aberto até 22h' },
-] as const;
-
-export const PARTNER_BARBERSHOPS: PartnerBarbershop[] = [
+export const SHOWCASE_BARBERSHOPS: ShowcaseBarbershop[] = [
   {
     id: 'grid-lab-01',
-    hubCode: 'HUB ID: #01-PIN',
-    name: 'GRID // BARBER LAB 01',
-    address: 'Rua dos Pinheiros, 412',
-    neighborhood: 'PINHEIROS // SP',
-    distanceLabel: '400m de você',
-    availableBenches: 3,
-    totalBenches: 4,
-    priceLabel: 'R$ 85,00 • 30min',
-    rating: '4.96',
-    reviewsCount: '520',
+    name: 'The Mayfair Atelier',
+    neighborhood: 'Jardins',
+    distanceLabel: '1.4 km',
+    styleTag: 'Clássica & Speakeasy',
+    category: 'classica',
+    rating: '4.9',
+    reviewsCount: '380',
+    bio: 'Toalha quente, navalha tradicional e whisky cortesia em lounge reservado.',
+    startingPrice: 'R$ 95',
     imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAsLM_yVI-LoAY-3qWvLIS_o-s2v-87AtLjlRuP1zfCbQvjW_f6wdrns1p8micCHH5rItw6mofQA3g22P63fuBQKdEIpuxpZ513ToU37v5V4kbTojjlVMtXwao0U2dmVcEC5-DxacBFwg0nJNQ7ocVBmAz_yujmawos473aHWlDg3HdZ_2mwZ5tUqwYioLJbZxoylQrNgQGHjpKbNPsVhc8MjMIYzPio6GTuUc03vvQpp_ye6_0fv5_qgh-Qf5SPk-mC-xdVpMLcoWQ',
-    imageAlt: 'GRID Barber Lab 01 em Pinheiros',
-    slots: [
-      { time: '15:15', variant: 'primary' },
-      { time: '15:45', variant: 'default' },
-      { time: '16:30', variant: 'default' },
-    ],
-    categories: ['all', 'walk', 'combo', 'late'],
-  },
-  {
-    id: 'vertice-studio',
-    hubCode: 'HUB ID: #02-ITA',
-    name: 'VÉRTICE STUDIO TECH',
-    address: 'Rua Joaquim Floriano, 871',
-    neighborhood: 'ITAIM BIBI // SP',
-    distanceLabel: '1.2km de você',
-    availableBenches: 2,
-    totalBenches: 3,
-    priceLabel: 'R$ 95,00 • 45min',
-    rating: '4.98',
-    reviewsCount: '840',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuA_ivKZkFndw7z-mRC4oHSAbw9syoKqcyIwH7cG4y1r9f13RgGQ7eYGbcAZ60Z_TAjYRARDN63zRQUZmHXQpRhlddgLNauSBdBTiwh4OdQPWb0eDWGKt4mTg87zGv_wC4mCQGWXGYJBC6oeVj93YLc0cnevyyXGv00cRbEUTko5gbTOw7B6arrHQPQh4uFlmGQSmTxCvxp66P80t4YkxtAK5ATj28C4EKllZ_I5jSC_36CuIIQtRuTYcBc3EO0RolLMjhyfc_lzWnxB',
-    imageAlt: 'Vértice Studio Tech no Itaim Bibi',
-    slots: [
-      { time: '15:30', variant: 'primary' },
-      { time: '16:00', variant: 'default' },
-      { time: '16:45', variant: 'default' },
-    ],
-    categories: ['all', 'combo'],
+      'https://lh3.googleusercontent.com/aida/ALJJyrDVUyPv5pc8r7MajDs5v2SCZ4PKsI4JKetfP3yCf7Dv4hYw54shaptgHTsWLPO3Ye-xNuIJME6To6Y1N0BuUMxUwL-PgtJgEiYC4iwRUhYkU6ae2FiFOPlSiNQavT2yYMywLFySMubHvZgQWqAmxP59uAXRkMMo90pBMu6d7H7gehktnNSsmI-4-uBCtf8NBUcXt_cXogCzFXjcvXDAXznMw36b9sK5vsxbk2zb72Y7y7QAPKt4cXY2mAEi',
+    slots: ['15:15', '16:30', '17:45'],
   },
   {
     id: 'kinetic-cuts',
-    hubCode: 'HUB ID: #03-VMD',
-    name: 'KINETIC CUTS HUB',
-    address: 'Rua Aspicuelta, 220',
-    neighborhood: 'VILA MADALENA // SP',
-    distanceLabel: '2.1km de você',
-    availableBenches: 4,
-    totalBenches: 5,
-    priceLabel: 'R$ 80,00 • 35min',
-    rating: '4.92',
-    reviewsCount: '310',
+    name: 'Maré & Vinil Studio',
+    neighborhood: 'Vila Madalena',
+    distanceLabel: '2.1 km',
+    styleTag: 'Street & Vinil',
+    category: 'street',
+    rating: '4.8',
+    reviewsCount: '410',
+    bio: 'Cortes modernos, fade preciso e discotecagem em vinil o dia inteiro.',
+    startingPrice: 'R$ 80',
     imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBgw3i6CElEe3Dv0g0ALT3wNNiV1L2MCXuk5-eapVLugujufae1LEbRQzNr-7uOcQ6yd8KIm8vUaWd_21LS6P6OAeXwOXdQkBcR9Swv5VNHKO73W0Nus-IxpmL4O1-OHHzJINBlEw0QIhmKQVosPP5A6M6K8ipeuXDMcxOPLW4Y-DZxQqCZJQ1YleuBosx3yK9spLmqBRaFdZYSjQb7n0OTDxz5CNUrkm-EDq0qhwzshQhaw6veAfMmhr9JcrNJR6D-oOVnYzoE1Yuq',
-    imageAlt: 'Kinetic Cuts Hub na Vila Madalena',
-    slots: [
-      { time: '15:00 ⚡', variant: 'live' },
-      { time: '15:45', variant: 'default' },
-      { time: '16:15', variant: 'default' },
-    ],
-    categories: ['all', 'late'],
+      'https://lh3.googleusercontent.com/aida/ALJJyrApnL2z-TCuqsewM5DfSo-0jqNwuKnX_FuAJEOR_RWwYunm9FebEG0AbVGwio9iw1Yttp0QShqcgoMxa3O5-a5tX3bEP2zrb8XljfTK7SE-KhPLMgHPEZzZhsQdz_pDCNgywuTZT1v-Ut6X-Tl31awjxNivQ3H4Fidhu6NtKVcaAOQGQPbWRNutfGpo2WIMvo06GQWuYC2Tv-DG-h33JhZi5ZvbepDQN6_TMJqqzojqba4uumoER6LtXt8_',
+    slots: ['15:00', '15:45', '17:00'],
   },
   {
     id: 'mono-grooming',
-    hubCode: 'HUB ID: #04-JAR',
-    name: 'MONO GROOMING CO.',
-    address: 'Alameda Lorena, 1640',
-    neighborhood: 'JARDINS // SP',
-    distanceLabel: '2.8km de você',
-    isUrgentDistance: true,
-    availableBenches: 1,
-    totalBenches: 4,
-    isLastSpot: true,
-    priceLabel: 'R$ 110,00 • 45min',
-    rating: '4.99',
-    reviewsCount: '1.120',
+    name: 'Mono Barber Lab',
+    neighborhood: 'Pinheiros',
+    distanceLabel: '0.6 km',
+    styleTag: 'Minimalista & Tech',
+    category: 'minimalista',
+    rating: '5.0',
+    reviewsCount: '520',
+    bio: 'Visagismo técnico, concreto aparente e silêncio produtivo para seu intervalo.',
+    startingPrice: 'R$ 90',
     imageUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDHzHlMIfaKrBujOwVRB1Bj3T-KNRj-T1rOX_cr9BJ1QUK4JHF0wRgn8iCEa8oP-NgfAAtedKQuaQe0sTPuD1iuU0cz-1_ljLjGb9Oa_ZBKc8ltDJBgnR97eHS1W9OLcQtRXk8WKw6zgAVN8cSg7zl58hjrp0xiB4iXq1DtMv7qUQsOa9kNl_Uc_jdA-7PiQEIQiucNfDJlJ5jLwNpp-QT4e2lvqCh24orZ8QCgiAiw28Rr268q8-oWjZT0p6Fbt2k6OoScq96rxZRN',
-    imageAlt: 'Mono Grooming Co nos Jardins',
-    slots: [
-      { time: '15:45 [ÚLTIMO]', variant: 'primary' },
-      { time: '17:15', variant: 'default' },
-    ],
-    categories: ['all', 'combo', 'late'],
+      'https://lh3.googleusercontent.com/aida/ALJJyrCzJeYOiso62V8K1VbnL82eZUv4uWfffOFVNrQ45KoIHpzKbfBiaMg1TbfclLLtOZ00lbcLO5_8pMlh7IvAM2na7LNo89Tn5azRoHpvWTU3hISJkGG9r47oOzZapbJxn5H3BoL_JAak60Hp6hjetnGoHPdROPvK3HL_tfHNh_yMC5A38aQrus3hBEWDjD7IksaNUSsHs_ClDfx2kd_8KI20QZbdIbjn25KgMwNd2E-weUm9tMaY4t_zStUe',
+    slots: ['16:15', '17:00', '18:30'],
   },
 ];
 
-export const ENGINE_MODULES: EngineModule[] = [
-  {
-    code: 'MÓDULO // 01',
-    title: '01 // Mapeamento Multi-Barbearia',
-    description:
-      'Conexão em tempo real aos softwares e terminais de cada barbearia. Unifica catálogo de serviços, tempo de cadeira e especialidades dos profissionais em um só feed unificado de latência submétrica.',
-    detailsTitle: '// DADOS MAPEADOS',
-    details: [
-      '• Ritmo médio por profissional',
-      '• Bloqueios manuais de intervalo',
-      '• Sincronia Google / Apple / ERPs',
-    ],
-    icon: 'sync',
-  },
-  {
-    code: 'MÓDULO // 02',
-    title: '02 // Motor Dinâmico de Slots & Buffer',
-    description:
-      'Algoritmo preditivo que calcula a duração exata do procedimento + 5 minutos automáticos de higienização de navalhas e esterilização de bancada. Fila zero e pontualidade cirúrgica.',
-    detailsTitle: '// LÓGICA DE BUFFER',
-    details: [
-      '• Corte Degradê: 30 min + 5 min buffer',
-      '• Barboterapia: 25 min + 5 min buffer',
-      '• Check-in de tolerância: ±3 min',
-    ],
-    icon: 'hourglass',
-  },
-  {
-    code: 'MÓDULO // 03',
-    title: '03 // Check-in em 15s & Notificação Push',
-    description:
-      'Reserva concluída em 1 clique sem preenchimento exaustivo de formulários. O barbeiro recebe o alerta no tablet da bancada com sua foto, referências visuais e preferências de acabamento.',
-    detailsTitle: '// DISPATCH IMEDIATO',
-    details: [
-      '• Push imediato no tablet do barbeiro',
-      '• Lembrete WhatsApp a 15min',
-      '• Pagamento 100% digital integrado',
-    ],
-    icon: 'bell',
-  },
-];
-
-export const CITIES_COVERAGE: CityCoverage[] = [
-  { city: 'São Paulo // SP', slots: 612 },
-  { city: 'Rio de Janeiro // RJ', slots: 341 },
-  { city: 'Belo Horizonte // MG', slots: 184 },
-  { city: 'Curitiba // PR', slots: 147 },
-  { city: 'Porto Alegre // RS', slots: 144 },
-];
+export const MAP_BACKGROUND_URL =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuA0J8XimlBv6uK-i0JQVntyNLq50Aa8_3kAKpDoEz0wyVM7Y2ieYYl3Xz9BjOYZrBNUEdZd6kgt8sDEX60g12QhaccMMG_Ws2Vtvv9ETqdmCXLszwfftuUzwf1gtELNb4Jah_aR5odt3QpSQGzMrKBiT_FqijkAi46ii15oMgYyJEeLmTGyxvVLiVP6tDvMGSNGrsDqoH22lKo_SJR2JJDc6ts5pOo_tagLQL3uv7jkiCLAeF7o4zMQaJW_-NfCJs9Yc7nBeJuWRYw1';

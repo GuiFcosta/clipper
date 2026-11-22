@@ -1,193 +1,163 @@
 import { ArrowRight, Star } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FILTER_CHIPS, PARTNER_BARBERSHOPS } from '../../data/mockLandingData';
+import { Link, useNavigate } from 'react-router-dom';
+import { SHOWCASE_BARBERSHOPS, type StyleCategory } from '../../data/mockLandingData';
+import type { CheckoutBookingState } from '../../types/booking';
 
 interface LiveAvailabilitySectionProps {
-  onSelectSlot?: (shopName: string, time: string) => void;
+  activeCategory: StyleCategory;
 }
 
-export function LiveAvailabilitySection({ onSelectSlot }: LiveAvailabilitySectionProps) {
-  const [activeFilter, setActiveFilter] = useState<string>('all');
+export function LiveAvailabilitySection({ activeCategory }: LiveAvailabilitySectionProps) {
+  const navigate = useNavigate();
   const [selectedSlots, setSelectedSlots] = useState<Record<string, string>>({});
 
-  const visibleShops = PARTNER_BARBERSHOPS.filter((shop) => shop.categories.includes(activeFilter));
+  const visibleShops =
+    activeCategory === 'todos'
+      ? SHOWCASE_BARBERSHOPS
+      : SHOWCASE_BARBERSHOPS.filter((shop) => shop.category === activeCategory);
 
-  function handleSlotClick(shopId: string, shopName: string, time: string) {
+  function handleSlotClick(shopId: string, time: string) {
     setSelectedSlots((prev) => ({ ...prev, [shopId]: time }));
-    onSelectSlot?.(shopName, time);
+  }
+
+  function handleReserve(shop: (typeof SHOWCASE_BARBERSHOPS)[number]) {
+    const chosen = selectedSlots[shop.id];
+    if (!chosen) {
+      navigate(`/barbearia/${shop.id}`);
+      return;
+    }
+
+    const priceNum = Number(shop.startingPrice.replace(/\D/g, '')) || 90;
+    const state: CheckoutBookingState = {
+      shopId: shop.id,
+      shopName: shop.name,
+      shopAddress: `${shop.neighborhood}, São Paulo - SP`,
+      barberName: 'Mestre Diego R.',
+      barberInitials: 'DR',
+      barberBench: 'Bancada #01',
+      barberRating: shop.rating,
+      barberCutsCount: Number(shop.reviewsCount),
+      dateLabel: 'Hoje',
+      startTime: chosen,
+      endTime: chosen,
+      totalDuration: 45,
+      totalPrice: priceNum,
+      services: [{ id: 'corte', name: 'Corte Clássico / Fade', durationMin: 45, price: priceNum }],
+    };
+    navigate('/checkout', { state });
   }
 
   return (
-    <section
-      id="barbearias"
-      className="w-full bg-surface-container-low p-6 sm:p-10 lg:p-14 space-y-8 border-b-[1.5px] border-outline"
-    >
-      {/* Header da Seção & Filtros */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 font-mono text-xs font-bold text-primary uppercase tracking-widest">
-            <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-            [ FEED AO VIVO • ZONA URBANA ]
-          </div>
-          <h2 className="font-headline font-bold text-3xl sm:text-4xl uppercase tracking-tight text-on-surface">
-            Disponibilidade Imediata no Radar
+    <section id="barbearias" className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-16">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-widest">
+            Curadoria em São Paulo
+          </span>
+          <h2 className="font-headline font-semibold text-3xl text-primary tracking-tight">
+            Cada espaço com sua assinatura
           </h2>
-          <p className="font-body text-sm text-slate-600 max-w-xl">
-            Cadeiras sincronizadas com atualização a cada 5 segundos. Clique num slot para pré-reservar
-            instantaneamente.
-          </p>
         </div>
-
-        {/* Quick Chips Filter Neo-Brutalist */}
-        <div className="flex flex-wrap items-center gap-2">
-          {FILTER_CHIPS.map((chip) => {
-            const isActive = activeFilter === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => setActiveFilter(chip.id)}
-                className={`px-3 py-1.5 font-mono text-xs uppercase border border-outline transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-on-surface text-white font-bold'
-                    : 'bg-white hover:bg-slate-100 text-on-surface font-medium'
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
-        </div>
+        <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
+          Estúdios selecionados pela técnica, atmosfera e pontualidade. Escolha o horário e
+          confirme na hora.
+        </p>
       </div>
 
-      {/* Grade 4 Colunas com Cards Técnicos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {visibleShops.map((shop) => {
-          const occupancyPct = Math.round((shop.availableBenches / shop.totalBenches) * 100);
           const chosenSlot = selectedSlots[shop.id];
-
           return (
-            <div
+            <article
               key={shop.id}
-              className="bg-white border-[1.5px] border-outline p-5 flex flex-col justify-between shadow-[4px_4px_0px_#090D16] hover:shadow-[6px_6px_0px_#090D16] transition-all group"
+              className="bg-surface-paper border border-outline rounded-2xl overflow-hidden shadow-[0_4px_20px_-2px_rgba(25,31,40,0.05)] hover:shadow-[0_12px_32px_-4px_rgba(25,31,40,0.08)] transition-shadow flex flex-col"
             >
-              <div>
-                {/* Top Card Meta */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-mono text-[10px] font-bold text-white bg-on-surface px-2 py-0.5">
-                    {shop.hubCode}
-                  </span>
-                  <span
-                    className={`font-mono text-[11px] font-bold flex items-center gap-1 ${
-                      shop.isUrgentDistance ? 'text-primary' : 'text-live'
-                    }`}
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        shop.isUrgentDistance ? 'bg-primary animate-pulse' : 'bg-live'
-                      }`}
-                    />
-                    {shop.distanceLabel}
-                  </span>
-                </div>
+              <Link to={`/barbearia/${shop.id}`} className="relative aspect-[16/10] w-full overflow-hidden block">
+                <img
+                  src={shop.imageUrl}
+                  alt={shop.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+                <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-surface-paper/90 backdrop-blur-md text-[11px] font-semibold text-on-surface border border-outline/60">
+                  {shop.styleTag}
+                </span>
+              </Link>
 
-                {/* Barber Shop Image */}
-                <div className="w-full h-40 bg-slate-200 border border-outline mb-4 overflow-hidden relative">
-                  <img
-                    src={shop.imageUrl}
-                    alt={shop.imageAlt}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <span className="absolute bottom-2 left-2 bg-on-surface/90 text-white font-mono text-[10px] font-bold px-2 py-0.5 backdrop-blur-sm">
-                    {shop.neighborhood}
-                  </span>
-                </div>
+              <div className="p-6 flex flex-col flex-1 justify-between gap-5">
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-col min-w-0">
+                      <Link
+                        to={`/barbearia/${shop.id}`}
+                        className="font-headline font-semibold text-xl text-primary truncate hover:text-accent transition-colors"
+                      >
+                        {shop.name}
+                      </Link>
+                      <span className="text-xs text-on-surface-variant">
+                        {shop.neighborhood} • {shop.distanceLabel}
+                      </span>
+                    </div>
 
-                <Link
-                  to={`/barbearia/${shop.id}`}
-                  className="block font-headline font-bold text-lg text-on-surface uppercase tracking-tight hover:text-primary transition-colors"
-                >
-                  {shop.name}
-                </Link>
-                <p className="font-mono text-xs text-slate-500 mt-0.5">{shop.address}</p>
-
-                {/* Ocupação e Indicador */}
-                <div className={`mt-4 p-2.5 border border-outline-variant ${shop.isLastSpot ? 'bg-[#FFF5F0]' : 'bg-surface-container-low'}`}>
-                  <div className="flex items-center justify-between font-mono text-[11px] mb-1.5">
-                    <span className={shop.isLastSpot ? 'text-primary font-bold' : 'text-slate-600 font-semibold'}>
-                      {shop.isLastSpot ? 'ÚLTIMA VAGA HOJE:' : 'Ocupação Atual:'}
-                    </span>
-                    <span className={shop.isLastSpot ? 'text-primary font-bold' : 'text-live font-bold'}>
-                      {shop.availableBenches}/{shop.totalBenches} {shop.isLastSpot ? 'Livre' : 'Livres'}
-                    </span>
+                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-low shrink-0">
+                      <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                      <span className="text-xs font-medium text-on-surface">{shop.rating}</span>
+                      <span className="text-xs text-on-surface-variant">({shop.reviewsCount})</span>
+                    </div>
                   </div>
-                  <div className="w-full bg-slate-200 h-2 overflow-hidden flex">
-                    <div className="bg-live h-full" style={{ width: `${occupancyPct}%` }} />
-                    <div className="bg-primary h-full" style={{ width: `${100 - occupancyPct}%` }} />
-                  </div>
-                </div>
 
-                {/* Tags Técnicas */}
-                <div className="flex items-center justify-between font-mono text-xs mt-3 pt-3 border-t border-slate-100">
-                  <span className="font-bold text-on-surface">{shop.priceLabel}</span>
-                  <span className="text-slate-600 flex items-center gap-1">
-                    <Star className="w-3.5 h-3.5 text-primary fill-primary" />
-                    {shop.rating} ({shop.reviewsCount})
-                  </span>
-                </div>
+                  <p className="text-sm text-on-surface-variant line-clamp-1">{shop.bio}</p>
 
-                {/* Chips de Horários Imediatos */}
-                <div className="mt-4">
-                  <div
-                    className={`font-mono text-[10px] uppercase font-bold mb-2 ${
-                      shop.isLastSpot ? 'text-primary' : 'text-slate-500'
-                    }`}
-                  >
-                    {shop.isLastSpot ? 'Horários Quase Esgotados:' : 'Slots Livres Hoje:'}
-                  </div>
-                  <div
-                    className={`grid gap-2 font-mono text-xs font-bold text-center ${
-                      shop.slots.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
-                    }`}
-                  >
-                    {shop.slots.map((slot) => {
-                      const isChosen = chosenSlot === slot.time;
-                      const variantClass = isChosen
-                        ? 'bg-on-surface text-white border-on-surface'
-                        : slot.variant === 'primary'
-                          ? 'bg-primary text-white hover:bg-[#e04400] border-outline'
-                          : slot.variant === 'live'
-                            ? 'bg-live text-white hover:bg-emerald-600 border-outline font-black'
-                            : 'bg-slate-100 text-on-surface hover:bg-slate-200 border-outline-variant';
-
+                  {/* Time Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
+                    {shop.slots.map((time) => {
+                      const isChosen = chosenSlot === time;
                       return (
                         <button
-                          key={slot.time}
+                          key={time}
                           type="button"
-                          onClick={() => handleSlotClick(shop.id, shop.name, slot.time)}
-                          className={`py-2 border transition-colors cursor-pointer ${variantClass}`}
+                          onClick={() => handleSlotClick(shop.id, time)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                            isChosen
+                              ? 'bg-primary text-on-primary'
+                              : 'bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface'
+                          }`}
                         >
-                          {slot.time}
+                          {time}
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              </div>
 
-              {/* Action Button */}
-              <Link
-                to={`/barbearia/${shop.id}`}
-                className="w-full mt-5 py-3 bg-on-surface text-white hover:bg-primary font-mono text-xs uppercase font-bold tracking-wider transition-colors flex items-center justify-center gap-2"
-              >
-                <span>{chosenSlot ? `Ver Grade (${chosenSlot})` : 'Travar Cadeira'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+                <div className="pt-3 border-t border-outline/60 flex items-center justify-between">
+                  <span className="text-xs font-medium text-on-surface-variant">
+                    A partir de <strong className="text-on-surface font-semibold">{shop.startingPrice}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleReserve(shop)}
+                    className="text-sm font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>{chosenSlot ? `Reservar (${chosenSlot})` : 'Reservar cadeira'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
           );
         })}
+      </div>
+
+      <div className="mt-10 text-center">
+        <Link
+          to="/radar"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface-variant hover:text-primary transition-colors"
+        >
+          <span>Explorar mais de 60 barbearias credenciadas no Radar</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     </section>
   );
