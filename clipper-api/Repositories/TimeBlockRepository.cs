@@ -9,15 +9,41 @@ public class TimeBlockRepository(ApplicationDbContext context) : ITimeBlockRepos
 {
     public async Task<IEnumerable<TimeBlock>> GetByBarberAsync(int barberId, DateTime? fromUtc = null, DateTime? toUtc = null)
     {
+        var barberShopId = await context.Barbers
+            .IgnoreQueryFilters()
+            .Where(b => b.Id == barberId)
+            .Select(b => b.BarberShopId)
+            .FirstOrDefaultAsync();
+
         var query = context.TimeBlocks
             .IgnoreQueryFilters()
-            .Where(tb => tb.BarberId == barberId);
+            .Where(tb => tb.BarberId == barberId ||
+                         (tb.BarberId == null && barberShopId.HasValue && tb.BarberShopId == barberShopId.Value));
 
         if (fromUtc.HasValue)
-            query = query.Where(tb => tb.EndDateTime >= fromUtc.Value);
+            query = query.Where(tb => tb.IsRecurring || tb.EndDateTime >= fromUtc.Value);
 
         if (toUtc.HasValue)
-            query = query.Where(tb => tb.StartDateTime <= toUtc.Value);
+            query = query.Where(tb => tb.IsRecurring || tb.StartDateTime <= toUtc.Value);
+
+        return await query
+            .OrderBy(tb => tb.StartDateTime)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<TimeBlock>> GetByBarberShopAsync(int barberShopId, DateTime? fromUtc = null, DateTime? toUtc = null)
+    {
+        var query = context.TimeBlocks
+            .IgnoreQueryFilters()
+            .Include(tb => tb.Barber)
+            .Where(tb => tb.BarberShopId == barberShopId ||
+                         (tb.Barber != null && tb.Barber.BarberShopId == barberShopId));
+
+        if (fromUtc.HasValue)
+            query = query.Where(tb => tb.IsRecurring || tb.EndDateTime >= fromUtc.Value);
+
+        if (toUtc.HasValue)
+            query = query.Where(tb => tb.IsRecurring || tb.StartDateTime <= toUtc.Value);
 
         return await query
             .OrderBy(tb => tb.StartDateTime)
@@ -29,6 +55,7 @@ public class TimeBlockRepository(ApplicationDbContext context) : ITimeBlockRepos
         return await context.TimeBlocks
             .IgnoreQueryFilters()
             .Include(tb => tb.Barber)
+            .Include(tb => tb.BarberShop)
             .FirstOrDefaultAsync(tb => tb.Id == id);
     }
 

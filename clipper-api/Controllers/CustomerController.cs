@@ -25,6 +25,26 @@ public class CustomerController(ICustomerService customerService) : ControllerBa
         return Ok(result.Value);
     }
 
+    [HttpGet("me/stats")]
+    public async Task<ActionResult<CustomerStatsDto>> GetMyStats()
+    {
+        var result = await customerService.GetMyStatsAsync();
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [HttpGet("me/quick-rebook")]
+    public async Task<ActionResult<IEnumerable<QuickRebookItemDto>>> GetMyQuickRebook()
+    {
+        var result = await customerService.GetMyQuickRebookAsync();
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CustomerDto>> GetCustomerById(int id)
     {

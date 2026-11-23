@@ -30,7 +30,7 @@ public class AuthRepository(
             return new AuthResponseDto
             {
                 IsSuccess = false,
-                Message = "Barbers cannot self-register. A BarberShopOwner or Admin must register barbers via /api/barber."
+                Message = "Barbers cannot self-register directly. A BarberShopOwner or Admin must invite or register barbers via /api/barber/invite or /api/barber."
             };
         }
 
@@ -91,6 +91,109 @@ public class AuthRepository(
         {
             IsSuccess = false,
             Message = "An error occurred while saving user details. Please try again."
+        };
+    }
+
+    public async Task<AuthResponseDto> AcceptBarberInviteAsync(AcceptBarberInviteDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.InviteToken))
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "Invite token is required."
+            };
+        }
+
+        var barber = await context.Barbers
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(b => b.InviteToken == dto.InviteToken);
+
+        if (barber == null)
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "Invalid invite token."
+            };
+        }
+
+        if (barber.InviteExpiresAtUtc.HasValue && barber.InviteExpiresAtUtc.Value < DateTime.UtcNow)
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "This invite token has expired."
+            };
+        }
+
+        if (!string.Equals(barber.Email, dto.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "Email does not match the invited barber's email."
+            };
+        }
+
+        var existingUser = await userManager.FindByEmailAsync(dto.Email);
+        if (existingUser != null)
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = "A user account with this email already exists."
+            };
+        }
+
+        var user = new ApplicationUser
+        {
+            FullName = barber.Name,
+            UserName = barber.Email,
+            Email = barber.Email,
+            PhoneNumber = !string.IsNullOrWhiteSpace(dto.PhoneNumber) ? dto.PhoneNumber : barber.PhoneNumber,
+            BarberShopId = barber.BarberShopId,
+            StateAccount = StateAccount.Active,
+            EmailConfirmed = true
+        };
+
+        var createResult = await userManager.CreateAsync(user, dto.Password);
+        if (!createResult.Succeeded)
+        {
+            return new AuthResponseDto
+            {
+                IsSuccess = false,
+                Message = string.Join("; ", createResult.Errors.Select(e => e.Description))
+            };
+        }
+
+        if (!await roleManager.RoleExistsAsync(UserRoles.Barber))
+        {
+            await roleManager.CreateAsync(new IdentityRole(UserRoles.Barber));
+        }
+
+        await userManager.AddToRoleAsync(user, UserRoles.Barber);
+
+        barber.ApplicationUserId = user.Id;
+        barber.InviteToken = null;
+        barber.InviteExpiresAtUtc = null;
+        if (!string.IsNullOrWhiteSpace(dto.PhoneNumber))
+            barber.PhoneNumber = dto.PhoneNumber;
+
+        context.Barbers.Update(barber);
+        await context.SaveChangesAsync();
+
+        var expiresAtUtc = DateTime.UtcNow.AddHours(AccessTokenExpirationHours);
+        var token = await GenerateJwtToken(user, expiresAtUtc);
+        var refreshToken = await CreateRefreshTokenAsync(user.Id);
+
+        return new AuthResponseDto
+        {
+            IsSuccess = true,
+            Message = "Barber invite accepted and account activated.",
+            Token = token,
+            RefreshToken = refreshToken.Token,
+            ExpiresAtUtc = expiresAtUtc
         };
     }
 
@@ -274,14 +377,29 @@ public class AuthRepository(
             switch (dto.Role)
             {
                 case UserRoles.Customer:
-                    var customer = new Customer
+                    var existingGuest = await context.Clients
+                        .FirstOrDefaultAsync(c => c.Email == user.Email && c.ApplicationUserId == null);
+
+                    if (existingGuest != null)
                     {
-                        ApplicationUserId = user.Id,
-                        Name = user.FullName,
-                        PhoneNumber = user.PhoneNumber ?? dto.PhoneNumber,
-                        Email = user.Email!
-                    };
-                    context.Clients.Add(customer);
+                        existingGuest.ApplicationUserId = user.Id;
+                        existingGuest.Name = user.FullName;
+                        existingGuest.PhoneNumber = user.PhoneNumber ?? dto.PhoneNumber;
+                        existingGuest.IsGuest = false;
+                        context.Clients.Update(existingGuest);
+                    }
+                    else
+                    {
+                        var customer = new Customer
+                        {
+                            ApplicationUserId = user.Id,
+                            Name = user.FullName,
+                            PhoneNumber = user.PhoneNumber ?? dto.PhoneNumber,
+                            Email = user.Email!,
+                            IsGuest = false
+                        };
+                        context.Clients.Add(customer);
+                    }
                     break;
 
                 case UserRoles.BarberShopOwner:

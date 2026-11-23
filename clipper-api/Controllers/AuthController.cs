@@ -22,6 +22,17 @@ public class AuthController(IAuthService authService) : ControllerBase
     }
 
     [AllowAnonymous]
+    [HttpPost("accept-invite")]
+    public async Task<ActionResult<AuthResponseDto>> AcceptInvite([FromBody] AcceptBarberInviteDto dto)
+    {
+        var result = await authService.AcceptBarberInviteAsync(dto);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto loginDto)
     {

@@ -7,88 +7,75 @@ namespace Clipper.Api.Models.Dto.Appointment;
 /// </summary>
 public class AppointmentDto
 {
-    /// <summary>
-    /// ID único da consulta
-    /// </summary>
     public int Id { get; set; }
 
-    /// <summary>
-    /// Hora de início da consulta
-    /// </summary>
     public string StartTime { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Hora de fim da consulta (calculada com base na duração do serviço)
-    /// </summary>
     public DateTime EndTime { get; set; }
 
-    /// <summary>
-    /// Status da consulta
-    /// </summary>
     public AppointmentStatus Status { get; set; }
 
-    /// <summary>
-    /// Notas adicionais sobre a consulta
-    /// </summary>
     public string? Notes { get; set; }
+
+    public string BookingCode { get; set; } = string.Empty;
+
+    public string PaymentMethod { get; set; } = "bench";
+
+    public string PaymentStatus { get; set; } = "PayAtVenue";
+
+    public decimal OriginalPrice { get; set; }
+
+    public decimal DiscountAmount { get; set; }
+
+    public decimal FinalPrice { get; set; }
+
+    public string? PixQrCodePayload { get; set; }
+
+    public DateTime? CheckedInAtUtc { get; set; }
+
+    public bool HasReview { get; set; }
 
     #region Foreign Keys & Basic Info
 
-    /// <summary>
-    /// ID do cliente
-    /// </summary>
     public int CustomerId { get; set; }
 
-    /// <summary>
-    /// Nome do cliente
-    /// </summary>
     public string? CustomerName { get; set; }
 
-    /// <summary>
-    /// Email do cliente
-    /// </summary>
     public string? CustomerEmail { get; set; }
 
-    /// <summary>
-    /// ID do barbeiro
-    /// </summary>
+    public string? CustomerPhone { get; set; }
+
+    public int CustomerVisitsCount { get; set; }
+
     public int BarberId { get; set; }
 
-    /// <summary>
-    /// Nome do barbeiro
-    /// </summary>
     public string? BarberName { get; set; }
 
-    /// <summary>
-    /// ID da barbearia
-    /// </summary>
+    public string? BarberBench { get; set; }
+
     public int BarberShopId { get; set; }
 
-    /// <summary>
-    /// Nome da barbearia
-    /// </summary>
     public string? BarberShopName { get; set; }
 
-    /// <summary>
-    /// ID do serviço
-    /// </summary>
     public int ServiceId { get; set; }
 
-    /// <summary>
-    /// Nome do serviço
-    /// </summary>
     public string? ServiceName { get; set; }
 
-    /// <summary>
-    /// Duração do serviço em minutos
-    /// </summary>
     public int ServiceDuration { get; set; }
 
-    /// <summary>
-    /// Preço do serviço
-    /// </summary>
     public decimal? ServicePrice { get; set; }
+
+    public IReadOnlyList<int> ServiceIds { get; set; } = [];
+
+    public IReadOnlyList<AppointmentServiceItemDto> Services { get; set; } = [];
 
     #endregion
 }
 
+public class AppointmentServiceItemDto
+{
+    public int ServiceId { get; set; }
+    public string ServiceName { get; set; } = string.Empty;
+    public int DurationMinutes { get; set; }
+    public decimal Price { get; set; }
+}

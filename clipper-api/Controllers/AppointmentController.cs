@@ -20,7 +20,9 @@ public class AppointmentController(IAppointmentService appointmentService) : Con
         [FromQuery] int? barberId = null,
         [FromQuery] int? customerId = null,
         [FromQuery] DateOnly? date = null,
-        [FromQuery] AppointmentStatus? status = null)
+        [FromQuery] AppointmentStatus? status = null,
+        [FromQuery] DateOnly? fromDate = null,
+        [FromQuery] DateOnly? toDate = null)
     {
         var result = await appointmentService.GetPagedAsync(
             pagination.Page,
@@ -29,8 +31,46 @@ public class AppointmentController(IAppointmentService appointmentService) : Con
             barberId,
             customerId,
             date,
-            status);
+            status,
+            fromDate,
+            toDate);
 
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [HttpGet("me")]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetMyAppointments(
+        [FromQuery] string? filter = null,
+        [FromQuery] int? days = null)
+    {
+        var result = await appointmentService.GetMyAppointmentsAsync(filter, days);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.BarberShopOwner},{UserRoles.Barber}")]
+    [HttpGet("barber/me/today")]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetMyBarberAppointmentsToday()
+    {
+        var result = await appointmentService.GetMyBarberAppointmentsTodayAsync();
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.BarberShopOwner},{UserRoles.Barber}")]
+    [HttpGet("barber/me")]
+    public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetMyBarberAppointments(
+        [FromQuery] DateOnly? fromDate = null,
+        [FromQuery] DateOnly? toDate = null)
+    {
+        var result = await appointmentService.GetMyBarberAppointmentsAsync(fromDate, toDate);
         if (result.IsFailure)
             return result.ToProblemDetails(this);
 
@@ -90,6 +130,53 @@ public class AppointmentController(IAppointmentService appointmentService) : Con
         return CreatedAtAction(nameof(GetAppointmentById), new { id = result.Value.Id }, result.Value);
     }
 
+    [AllowAnonymous]
+    [HttpPost("guest")]
+    public async Task<ActionResult<AppointmentDto>> CreateGuestAppointment([FromBody] AppointmentGuestCreateDto appointment)
+    {
+        var result = await appointmentService.CreateGuestAsync(appointment);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return CreatedAtAction(nameof(GetAppointmentById), new { id = result.Value.Id }, result.Value);
+    }
+
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.BarberShopOwner},{UserRoles.Barber}")]
+    [HttpPost("manual")]
+    public async Task<ActionResult<AppointmentDto>> CreateManualAppointment([FromBody] AppointmentCreateDto appointment)
+    {
+        var result = await appointmentService.CreateManualAsync(appointment);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return CreatedAtAction(nameof(GetAppointmentById), new { id = result.Value.Id }, result.Value);
+    }
+
+    [HttpPatch("{id:int}/reschedule")]
+    public async Task<ActionResult<AppointmentDto>> RescheduleAppointment(
+        int id,
+        [FromBody] AppointmentRescheduleDto dto)
+    {
+        var result = await appointmentService.RescheduleAsync(id, dto);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.BarberShopOwner},{UserRoles.Barber}")]
+    [HttpPatch("{id:int}/check-in")]
+    public async Task<ActionResult<AppointmentDto>> CheckInAppointment(
+        int id,
+        [FromBody] AppointmentCheckInDto? dto = null)
+    {
+        var result = await appointmentService.CheckInAsync(id, dto?.BookingCode);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
     [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.BarberShopOwner},{UserRoles.Barber}")]
     [HttpPatch("{id:int}/confirm")]
     public async Task<ActionResult<AppointmentDto>> ConfirmAppointment(int id)
@@ -116,6 +203,28 @@ public class AppointmentController(IAppointmentService appointmentService) : Con
     public async Task<ActionResult<AppointmentDto>> CancelAppointment(int id)
     {
         var result = await appointmentService.CancelAsync(id);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("{id:int}/pix")]
+    public async Task<ActionResult<PixChargeDto>> GetOrCreatePixCharge(int id)
+    {
+        var result = await appointmentService.GetOrCreatePixChargeAsync(id);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("{id:int}/pix/confirm")]
+    public async Task<ActionResult<AppointmentDto>> ConfirmPixPayment(int id)
+    {
+        var result = await appointmentService.ConfirmPixPaymentAsync(id);
         if (result.IsFailure)
             return result.ToProblemDetails(this);
 

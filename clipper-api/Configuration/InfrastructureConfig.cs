@@ -23,6 +23,7 @@ namespace Clipper.Api.Configuration
             services.AddScoped<AvailabilityService>();
             services.AddScoped<IAppointmentService, AppointmentService>();
             services.AddScoped<IReviewService, ReviewService>();
+            services.AddScoped<IExternalIntegrationService, ExternalIntegrationService>();
 
             // Dependency Injection for Repositories
             services.AddScoped<IBarberShopRepository, BarberShopRepository>();
@@ -35,6 +36,7 @@ namespace Clipper.Api.Configuration
             services.AddScoped<IScheduleRepository, ScheduleRepository>();
             services.AddScoped<ITimeBlockRepository, TimeBlockRepository>();
             services.AddScoped<IReviewRepository, ReviewRepository>();
+            services.AddScoped<IExternalIntegrationRepository, ExternalIntegrationRepository>();
 
             return services;
         }

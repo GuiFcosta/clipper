@@ -26,6 +26,20 @@ public class TimeBlockController(ITimeBlockService timeBlockService) : Controlle
         return Ok(result.Value);
     }
 
+    [AllowAnonymous]
+    [HttpGet("shop/{barberShopId:int}")]
+    public async Task<ActionResult<IEnumerable<TimeBlockDto>>> GetBarberShopTimeBlocks(
+        int barberShopId,
+        [FromQuery] DateTime? fromUtc = null,
+        [FromQuery] DateTime? toUtc = null)
+    {
+        var result = await timeBlockService.GetByBarberShopAsync(barberShopId, fromUtc, toUtc);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
     [HttpPost]
     public async Task<ActionResult<TimeBlockDto>> CreateTimeBlock([FromBody] TimeBlockCreateDto dto)
     {
@@ -33,7 +47,12 @@ public class TimeBlockController(ITimeBlockService timeBlockService) : Controlle
         if (result.IsFailure)
             return result.ToProblemDetails(this);
 
-        return CreatedAtAction(nameof(GetBarberTimeBlocks), new { barberId = result.Value.BarberId }, result.Value);
+        if (result.Value.BarberId.HasValue)
+        {
+            return CreatedAtAction(nameof(GetBarberTimeBlocks), new { barberId = result.Value.BarberId.Value }, result.Value);
+        }
+
+        return CreatedAtAction(nameof(GetBarberShopTimeBlocks), new { barberShopId = result.Value.BarberShopId ?? 0 }, result.Value);
     }
 
     [HttpDelete("{id:int}")]

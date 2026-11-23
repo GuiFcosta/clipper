@@ -63,9 +63,11 @@ public class ServiceCatalogService(
         {
             Name = dto.Name,
             Duration = dto.Duration,
+            BufferMinutes = dto.BufferMinutes,
             Description = dto.Description,
             Price = dto.Price,
             IsActive = dto.IsActive,
+            IncludesServiceIds = dto.IncludesServiceIds?.ToList() ?? [],
             BarberShopId = targetShopId.Value
         };
 
@@ -87,9 +89,11 @@ public class ServiceCatalogService(
 
         existing.Name = dto.Name;
         existing.Duration = dto.Duration;
+        existing.BufferMinutes = dto.BufferMinutes;
         existing.Description = dto.Description;
         existing.Price = dto.Price;
         existing.IsActive = dto.IsActive;
+        existing.IncludesServiceIds = dto.IncludesServiceIds?.ToList() ?? [];
 
         await repository.UpdateService(existing);
         return Result.Success();
@@ -113,9 +117,11 @@ public class ServiceCatalogService(
         Id = service.Id,
         Name = service.Name,
         Duration = service.Duration,
+        BufferMinutes = service.BufferMinutes,
         Description = service.Description,
         Price = service.Price,
         IsActive = service.IsActive,
+        IncludesServiceIds = service.IncludesServiceIds?.ToList() ?? [],
         BarberShopId = service.BarberShopId
     };
 }

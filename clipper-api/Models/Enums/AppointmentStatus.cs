@@ -5,5 +5,6 @@ public enum AppointmentStatus
     Pending,
     Confirmed,
     Completed,
-    Cancelled
+    Cancelled,
+    InChair
 }

@@ -7,6 +7,7 @@ namespace Clipper.Api.Services;
 public interface IAuthService
 {
     Task<Result<AuthResponseDto>> RegisterAsync(RegisterDto dto);
+    Task<Result<AuthResponseDto>> AcceptBarberInviteAsync(AcceptBarberInviteDto dto);
     Task<Result<AuthResponseDto>> LoginAsync(LoginDto dto);
     Task<Result<AuthResponseDto>> RefreshTokenAsync(RefreshTokenRequestDto dto);
     Task<Result> RevokeTokenAsync(RevokeTokenRequestDto dto);
@@ -24,6 +25,18 @@ public class AuthService(
         {
             return Result.Failure<AuthResponseDto>(
                 Error.Validation("Auth.RegisterFailed", response.Message));
+        }
+
+        return Result.Success(response);
+    }
+
+    public async Task<Result<AuthResponseDto>> AcceptBarberInviteAsync(AcceptBarberInviteDto dto)
+    {
+        var response = await authRepository.AcceptBarberInviteAsync(dto);
+        if (!response.IsSuccess)
+        {
+            return Result.Failure<AuthResponseDto>(
+                Error.Validation("Auth.InviteAcceptanceFailed", response.Message));
         }
 
         return Result.Success(response);

@@ -25,6 +25,30 @@ public class BarberShopController(IBarberShopService service) : ControllerBase
     }
 
     [AllowAnonymous]
+    [HttpGet("radar")]
+    public async Task<ActionResult<BarberShopRadarResponseDto>> GetRadar(
+        [FromQuery] BarberShopRadarFilterDto filter)
+    {
+        var result = await service.GetRadarAsync(filter);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("featured")]
+    public async Task<ActionResult<BarberShopRadarResponseDto>> GetFeatured(
+        [FromQuery] BarberShopRadarFilterDto filter)
+    {
+        var result = await service.GetRadarAsync(filter);
+        if (result.IsFailure)
+            return result.ToProblemDetails(this);
+
+        return Ok(result.Value);
+    }
+
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<BarberShopDto>> GetBarberShopById(int id)
     {
