@@ -1,31 +1,49 @@
 import { ArrowRight, MapPin, Minus, Plus, Scissors, Star } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   HERO_FILTER_PILLS,
-  HERO_MAP_PINS,
   MAP_BACKGROUND_URL,
   type StyleCategory,
 } from '../../data/mockLandingData';
+import type { LandingBarbershop } from '../../types/barbershop';
 
 interface HeroSectionProps {
   activeCategory: StyleCategory;
   onCategoryChange: (cat: StyleCategory) => void;
+  locationQuery: string;
+  onLocationChange: (value: string) => void;
+  serviceQuery: string;
+  onServiceChange: (value: string) => void;
+  onSearch: () => void;
+  shops: LandingBarbershop[];
+  totalShopsCount: number;
+  totalSlotsToday: number;
+  isLoading: boolean;
 }
 
-export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionProps) {
-  const [locationQuery, setLocationQuery] = useState('');
-  const [serviceQuery, setServiceQuery] = useState('');
-  const [activePinId, setActivePinId] = useState<string>('dom-pedro');
+export function HeroSection({
+  activeCategory,
+  onCategoryChange,
+  locationQuery,
+  onLocationChange,
+  serviceQuery,
+  onServiceChange,
+  onSearch,
+  shops,
+  totalShopsCount,
+  totalSlotsToday,
+  isLoading,
+}: HeroSectionProps) {
+  const mapPins = shops.slice(0, 4);
+  const [activeShopId, setActiveShopId] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number>(1);
 
-  const selectedPin = HERO_MAP_PINS.find((p) => p.id === activePinId) ?? HERO_MAP_PINS[0];
+  const selectedShop = mapPins.find((s) => s.id === activeShopId) ?? mapPins[0] ?? null;
 
-  function handleSearchScroll() {
-    const target = document.getElementById('barbearias');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+  function handleFormSubmit(e: FormEvent) {
+    e.preventDefault();
+    onSearch();
   }
 
   return (
@@ -53,7 +71,10 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
           </div>
 
           {/* Horizontal Search Bar */}
-          <div className="w-full bg-surface-paper rounded-2xl p-2 border border-outline shadow-[0_4px_20px_-2px_rgba(25,31,40,0.06)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <form
+            onSubmit={handleFormSubmit}
+            className="w-full bg-surface-paper rounded-2xl p-2 border border-outline shadow-[0_4px_20px_-2px_rgba(25,31,40,0.06)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+          >
             <div className="flex-1 flex items-center gap-3 px-3 py-2 rounded-xl bg-surface-container-low/70">
               <MapPin className="w-4 h-4 text-on-surface-variant shrink-0" />
               <div className="flex flex-col w-full min-w-0">
@@ -67,7 +88,7 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
                   id="search-location"
                   type="text"
                   value={locationQuery}
-                  onChange={(e) => setLocationQuery(e.target.value)}
+                  onChange={(e) => onLocationChange(e.target.value)}
                   placeholder="Pinheiros, Jardins..."
                   className="w-full bg-transparent text-sm text-on-surface placeholder:text-slate-400 focus:outline-none truncate"
                 />
@@ -87,7 +108,7 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
                   id="search-service"
                   type="text"
                   value={serviceQuery}
-                  onChange={(e) => setServiceQuery(e.target.value)}
+                  onChange={(e) => onServiceChange(e.target.value)}
                   placeholder="Corte + Barba"
                   className="w-full bg-transparent text-sm text-on-surface placeholder:text-slate-400 focus:outline-none truncate"
                 />
@@ -95,14 +116,13 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
             </div>
 
             <button
-              type="button"
-              onClick={handleSearchScroll}
+              type="submit"
               className="px-6 py-3.5 rounded-xl bg-accent text-on-accent text-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
             >
               <span>Buscar</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </form>
 
           {/* Filter Pills & Live Count */}
           <div className="flex flex-col gap-2.5 pt-1">
@@ -129,13 +149,15 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
             <div className="flex items-center gap-2 pt-1">
               <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
               <span className="text-xs text-on-surface-variant">
-                184 cadeiras livres hoje em São Paulo
+                {isLoading
+                  ? 'Carregando disponibilidade em tempo real...'
+                  : `${totalSlotsToday} ${totalSlotsToday === 1 ? 'horário livre hoje' : 'horários livres hoje'} em ${totalShopsCount} ${totalShopsCount === 1 ? 'barbearia' : 'barbearias'}`}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Column (50%) - LIVE GOOGLE MAPS FRAME */}
+        {/* Right Column (50%) - LIVE MAP FRAME */}
         <div className="lg:col-span-6 w-full">
           <div className="relative w-full h-[460px] lg:h-[520px] rounded-2xl bg-surface-paper p-2 border border-outline shadow-[0_12px_36px_-8px_rgba(25,31,40,0.08)] overflow-hidden">
             <div className="relative w-full h-full rounded-xl bg-surface-container overflow-hidden">
@@ -177,22 +199,24 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
                   Rua dos Pinheiros
                 </span>
 
-                {/* Interactive Map Pins */}
-                {HERO_MAP_PINS.map((pin) => {
-                  const isActive = pin.id === selectedPin.id;
+                {/* Interactive Map Pins from API */}
+                {mapPins.map((shop) => {
+                  const isActive = selectedShop?.id === shop.id;
+                  const nextSlot = shop.slots[0];
+                  const pinLabel = nextSlot ? `${shop.name} • ${nextSlot}` : shop.name;
                   return (
                     <button
-                      key={pin.id}
+                      key={shop.id}
                       type="button"
-                      onClick={() => setActivePinId(pin.id)}
-                      className={`absolute ${pin.posClass} -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                      onClick={() => setActiveShopId(shop.id)}
+                      className={`absolute ${shop.posClass} -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap max-w-[200px] ${
                         isActive
                           ? 'z-20 bg-accent text-on-accent shadow-md scale-105'
                           : 'z-10 bg-surface-paper text-on-surface shadow-sm hover:bg-primary hover:text-white border border-outline'
                       }`}
                     >
-                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      <span>{pin.label}</span>
+                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />}
+                      <span className="truncate">{pinLabel}</span>
                     </button>
                   );
                 })}
@@ -205,38 +229,42 @@ export function HeroSection({ activeCategory, onCategoryChange }: HeroSectionPro
               >
                 <span className="w-2 h-2 rounded-full bg-accent" />
                 <span className="text-xs font-medium text-on-surface">
-                  Mapa em Tempo Real • 12 barbearias próximas
+                  {isLoading
+                    ? 'Mapa em Tempo Real • Sincronizando...'
+                    : `Mapa em Tempo Real • ${totalShopsCount} ${totalShopsCount === 1 ? 'barbearia próxima' : 'barbearias próximas'}`}
                 </span>
               </Link>
 
               {/* Bottom-left floating Map Preview Card */}
-              <div className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3">
-                <img
-                  src={selectedPin.imageUrl}
-                  alt={selectedPin.fullName}
-                  className="w-16 h-16 rounded-lg object-cover shrink-0"
-                />
-                <div className="flex flex-col min-w-0 flex-1 gap-0.5">
-                  <span className="text-sm font-medium text-on-surface truncate">
-                    {selectedPin.fullName}
-                  </span>
-                  <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                    <span>{selectedPin.neighborhood}</span>
-                    <span>•</span>
-                    <span className="inline-flex items-center gap-0.5 text-on-surface font-medium">
-                      <Star className="w-3.5 h-3.5 text-accent fill-accent" />
-                      {selectedPin.rating}
+              {selectedShop && (
+                <div className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3">
+                  <img
+                    src={selectedShop.imageUrl}
+                    alt={selectedShop.name}
+                    className="w-16 h-16 rounded-lg object-cover shrink-0"
+                  />
+                  <div className="flex flex-col min-w-0 flex-1 gap-0.5">
+                    <span className="text-sm font-medium text-on-surface truncate">
+                      {selectedShop.name}
                     </span>
+                    <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                      <span className="truncate">{selectedShop.neighborhood}</span>
+                      <span>•</span>
+                      <span className="inline-flex items-center gap-0.5 text-on-surface font-medium shrink-0">
+                        <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                        {selectedShop.rating}
+                      </span>
+                    </div>
+                    <Link
+                      to={`/barbearia/${selectedShop.id}`}
+                      className="text-xs font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1 mt-0.5"
+                    >
+                      <span>Ver horários</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                  <Link
-                    to={`/barbearia/${selectedPin.shopId}`}
-                    className="text-xs font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1 mt-0.5"
-                  >
-                    <span>Ver horários</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
-              </div>
+              )}
 
               {/* Bottom-right subtle zoom buttons */}
               <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
