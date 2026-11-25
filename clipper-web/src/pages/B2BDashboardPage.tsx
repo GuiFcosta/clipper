@@ -1,4 +1,5 @@
 import { CheckCircle2, ChevronLeft, ChevronRight, LogOut, Plus, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -440,13 +441,20 @@ export function B2BDashboardPage() {
                       key={mode}
                       type="button"
                       onClick={() => setViewMode(mode)}
-                      className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                      className={`relative px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                         viewMode === mode
-                          ? 'bg-surface-paper text-primary shadow-xs'
+                          ? 'text-primary'
                           : 'text-on-surface-variant hover:text-on-surface'
                       }`}
                     >
-                      {mode}
+                      {viewMode === mode && (
+                        <motion.span
+                          layoutId="b2b-view-mode"
+                          transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                          className="absolute inset-0 rounded-lg bg-surface-paper shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">{mode}</span>
                     </button>
                   ))}
                 </div>
@@ -614,78 +622,87 @@ export function B2BDashboardPage() {
               </div>
 
               {/* Inspector */}
-              <aside className="lg:col-span-4 bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)] space-y-5">
-                {selectedRes && (
-                  <>
-                    <div className="space-y-1 pb-4 border-b border-outline">
-                      <span className="text-xs font-mono text-accent font-semibold">
-                        {selectedRes.code}
-                      </span>
-                      <h2 className="font-headline font-semibold text-xl text-primary">
-                        {selectedRes.clientName}
-                      </h2>
-                      <p className="text-xs text-on-surface-variant">{selectedRes.visitsLabel}</p>
-                    </div>
-
-                    <div className="space-y-2.5 text-xs pb-4 border-b border-outline">
-                      <div className="flex justify-between">
-                        <span className="text-on-surface-variant">Profissional</span>
-                        <span className="font-medium text-on-surface">
-                          {selectedRes.barberName}
+              <aside className="lg:col-span-4 bg-surface-paper border border-outline rounded-2xl p-6 shadow-[0_4px_20px_-2px_rgba(25,31,40,0.04)]">
+                <AnimatePresence mode="wait">
+                  {selectedRes && (
+                    <motion.div
+                      key={selectedRes.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-5"
+                    >
+                      <div className="space-y-1 pb-4 border-b border-outline">
+                        <span className="text-xs font-mono text-accent font-semibold">
+                          {selectedRes.code}
                         </span>
+                        <h2 className="font-headline font-semibold text-xl text-primary">
+                          {selectedRes.clientName}
+                        </h2>
+                        <p className="text-xs text-on-surface-variant">{selectedRes.visitsLabel}</p>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-on-surface-variant">Horário</span>
-                        <span className="font-medium text-on-surface">{selectedRes.timeRange}</span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-on-surface-variant">Serviços</span>
-                        <span className="font-medium text-on-surface text-right">
-                          {selectedRes.services}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-on-surface-variant">Valor</span>
-                        <span className="font-medium text-on-surface">
-                          R$ {selectedRes.price},00 ({selectedRes.paymentNote})
-                        </span>
-                      </div>
-                    </div>
 
-                    {selectedRes.clientNote && (
-                      <div className="p-3.5 rounded-xl bg-surface-container-low text-xs">
-                        <span className="font-medium text-primary block mb-1">Nota do cliente</span>
-                        <span className="text-on-surface-variant">
-                          &quot;{selectedRes.clientNote}&quot;
-                        </span>
+                      <div className="space-y-2.5 text-xs pb-4 border-b border-outline">
+                        <div className="flex justify-between">
+                          <span className="text-on-surface-variant">Profissional</span>
+                          <span className="font-medium text-on-surface">
+                            {selectedRes.barberName}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-on-surface-variant">Horário</span>
+                          <span className="font-medium text-on-surface">{selectedRes.timeRange}</span>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <span className="text-on-surface-variant">Serviços</span>
+                          <span className="font-medium text-on-surface text-right">
+                            {selectedRes.services}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-on-surface-variant">Valor</span>
+                          <span className="font-medium text-on-surface">
+                            R$ {selectedRes.price},00 ({selectedRes.paymentNote})
+                          </span>
+                        </div>
                       </div>
-                    )}
 
-                    {inspectorActionMsg && (
-                      <div className="p-3 rounded-xl bg-live/10 text-live text-xs font-medium flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>{inspectorActionMsg}</span>
+                      {selectedRes.clientNote && (
+                        <div className="p-3.5 rounded-xl bg-surface-container-low text-xs">
+                          <span className="font-medium text-primary block mb-1">Nota do cliente</span>
+                          <span className="text-on-surface-variant">
+                            &quot;{selectedRes.clientNote}&quot;
+                          </span>
+                        </div>
+                      )}
+
+                      {inspectorActionMsg && (
+                        <div className="p-3 rounded-xl bg-live/10 text-live text-xs font-medium flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{inspectorActionMsg}</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleValidateCheckin(selectedRes.id)}
+                          className="w-full py-3 px-4 rounded-xl bg-accent hover:opacity-90 text-white text-xs font-medium transition-opacity cursor-pointer"
+                        >
+                          Validar check-in (QR)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCompleteReservation(selectedRes.id)}
+                          className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-medium transition-colors cursor-pointer"
+                        >
+                          Finalizar atendimento
+                        </button>
                       </div>
-                    )}
-
-                    <div className="space-y-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleValidateCheckin(selectedRes.id)}
-                        className="w-full py-3 px-4 rounded-xl bg-accent hover:opacity-90 text-white text-xs font-medium transition-opacity cursor-pointer"
-                      >
-                        Validar check-in (QR)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCompleteReservation(selectedRes.id)}
-                        className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-medium transition-colors cursor-pointer"
-                      >
-                        Finalizar atendimento
-                      </button>
-                    </div>
-                  </>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </aside>
             </div>
           </main>

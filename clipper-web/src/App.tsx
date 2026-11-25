@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { CommandPalette } from './components/layout/CommandPalette';
 import { useAuth } from './contexts/AuthContext';
 import { B2BDashboardPage } from './pages/B2BDashboardPage';
 import { BarbershopDetailPage } from './pages/BarbershopDetailPage';
@@ -54,7 +55,9 @@ function DashboardRedirect() {
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <CommandPalette />
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/radar" element={<RadarPage />} />
       <Route path="/para-barbearias" element={<ForBarbershopsPage />} />
@@ -81,5 +84,6 @@ export default function App() {
       <Route path="/dashboard" element={<DashboardRedirect />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

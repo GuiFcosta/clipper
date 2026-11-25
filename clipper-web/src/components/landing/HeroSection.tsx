@@ -1,4 +1,5 @@
 import { ArrowRight, MapPin, Minus, Plus, Scissors, Star } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -50,7 +51,12 @@ export function HeroSection({
     <section className="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-10 pb-16 lg:py-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left Column (50%) */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6 flex flex-col gap-6"
+        >
           {/* Pre-tag pill */}
           <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-surface-paper border border-outline shadow-xs">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
@@ -134,13 +140,20 @@ export function HeroSection({
                     key={pill.id}
                     type="button"
                     onClick={() => onCategoryChange(pill.id)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    className={`relative px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-primary text-on-primary'
+                        ? 'text-on-primary'
                         : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                     }`}
                   >
-                    {pill.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="hero-filter-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                        className="absolute inset-0 rounded-lg bg-primary -z-0"
+                      />
+                    )}
+                    <span className="relative z-10">{pill.label}</span>
                   </button>
                 );
               })}
@@ -155,10 +168,15 @@ export function HeroSection({
               </span>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Right Column (50%) - LIVE MAP FRAME */}
-        <div className="lg:col-span-6 w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-6 w-full"
+        >
           <div className="relative w-full h-[460px] lg:h-[520px] rounded-2xl bg-surface-paper p-2 border border-outline shadow-[0_12px_36px_-8px_rgba(25,31,40,0.08)] overflow-hidden">
             <div className="relative w-full h-full rounded-xl bg-surface-container overflow-hidden">
               {/* Map Background + Architectural Street Grid */}
@@ -236,35 +254,44 @@ export function HeroSection({
               </Link>
 
               {/* Bottom-left floating Map Preview Card */}
-              {selectedShop && (
-                <div className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3">
-                  <img
-                    src={selectedShop.imageUrl}
-                    alt={selectedShop.name}
-                    className="w-16 h-16 rounded-lg object-cover shrink-0"
-                  />
-                  <div className="flex flex-col min-w-0 flex-1 gap-0.5">
-                    <span className="text-sm font-medium text-on-surface truncate">
-                      {selectedShop.name}
-                    </span>
-                    <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
-                      <span className="truncate">{selectedShop.neighborhood}</span>
-                      <span>•</span>
-                      <span className="inline-flex items-center gap-0.5 text-on-surface font-medium shrink-0">
-                        <Star className="w-3.5 h-3.5 text-accent fill-accent" />
-                        {selectedShop.rating}
+              <AnimatePresence mode="wait">
+                {selectedShop && (
+                  <motion.div
+                    key={selectedShop.id}
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3"
+                  >
+                    <img
+                      src={selectedShop.imageUrl}
+                      alt={selectedShop.name}
+                      className="w-16 h-16 rounded-lg object-cover shrink-0"
+                    />
+                    <div className="flex flex-col min-w-0 flex-1 gap-0.5">
+                      <span className="text-sm font-medium text-on-surface truncate">
+                        {selectedShop.name}
                       </span>
+                      <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+                        <span className="truncate">{selectedShop.neighborhood}</span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-0.5 text-on-surface font-medium shrink-0">
+                          <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                          {selectedShop.rating}
+                        </span>
+                      </div>
+                      <Link
+                        to={`/barbearia/${selectedShop.id}`}
+                        className="text-xs font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1 mt-0.5"
+                      >
+                        <span>Ver horários</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     </div>
-                    <Link
-                      to={`/barbearia/${selectedShop.id}`}
-                      className="text-xs font-medium text-primary hover:text-accent transition-colors inline-flex items-center gap-1 mt-0.5"
-                    >
-                      <span>Ver horários</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Bottom-right subtle zoom buttons */}
               <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
@@ -287,7 +314,7 @@ export function HeroSection({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

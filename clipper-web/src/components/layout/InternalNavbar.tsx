@@ -1,6 +1,7 @@
-import { ArrowUpRight, User } from 'lucide-react';
+import { ArrowUpRight, Search, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { openCommandPalette } from './CommandPalette';
 
 interface InternalNavbarProps {
   activeTab?: 'radar' | 'agendamentos' | 'b2b' | 'barbearias';
@@ -53,6 +54,15 @@ export function InternalNavbar({ activeTab = 'radar' }: InternalNavbarProps) {
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline text-xs text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <kbd className="font-mono text-[10px]">⌘K</kbd>
+          </button>
+
           <Link
             to="/radar"
             className="hidden sm:inline-flex items-center gap-1.5 bg-accent text-on-accent px-4 py-2 rounded-lg text-xs font-medium hover:opacity-90 transition-opacity"

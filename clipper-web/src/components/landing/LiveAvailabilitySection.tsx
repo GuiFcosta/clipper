@@ -1,4 +1,5 @@
 import { AlertCircle, ArrowRight, RefreshCw, Scissors, Star } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { StyleCategory } from '../../data/mockLandingData';
@@ -168,11 +169,16 @@ export function LiveAvailabilitySection({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {visibleShops.map((shop) => {
+          {visibleShops.map((shop, idx) => {
             const chosenSlot = selectedSlots[shop.id];
             return (
-              <article
+              <motion.article
+                layout
                 key={shop.id}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className="bg-surface-paper border border-outline rounded-2xl overflow-hidden shadow-[0_4px_20px_-2px_rgba(25,31,40,0.05)] hover:shadow-[0_12px_32px_-4px_rgba(25,31,40,0.08)] transition-shadow flex flex-col"
               >
                 <Link
@@ -257,7 +263,7 @@ export function LiveAvailabilitySection({
                     </button>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

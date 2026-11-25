@@ -1,6 +1,7 @@
-import { User } from 'lucide-react';
+import { Search, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { openCommandPalette } from '../layout/CommandPalette';
 
 export function Navbar() {
   const { isAuthenticated, user } = useAuth();
@@ -43,7 +44,19 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-paper border border-outline text-xs text-on-surface-variant hover:text-on-surface hover:border-primary/40 transition-colors cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>Buscar</span>
+            <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-container-low border border-outline">
+              ⌘K
+            </kbd>
+          </button>
+
           {isAuthenticated && user ? (
             <>
               <Link

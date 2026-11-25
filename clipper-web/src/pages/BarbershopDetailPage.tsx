@@ -1,4 +1,5 @@
 import { ArrowRight, Check, MapPin, ShieldCheck, Star, Timer, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
@@ -405,13 +406,20 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
                         key={d.id}
                         type="button"
                         onClick={() => setSelectedDateId(d.id)}
-                        className={`px-4 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`relative overflow-hidden px-4 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                           isActive
-                            ? 'bg-primary text-white border-primary'
+                            ? 'text-white border-primary'
                             : 'bg-surface-paper text-on-surface-variant border-outline hover:bg-surface-container-low'
                         }`}
                       >
-                        {d.label}
+                        {isActive && (
+                          <motion.span
+                            layoutId="detail-date-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-xl bg-primary"
+                          />
+                        )}
+                        <span className="relative z-10">{d.label}</span>
                       </button>
                     );
                   })}
@@ -552,29 +560,45 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
       </main>
 
       {/* Gallery Modal */}
-      {showGalleryModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-paper border border-outline rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="font-headline font-semibold text-base text-primary">
-                {shop.name}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowGalleryModal(false)}
-                className="p-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <img
-              src={shop.heroImageUrl}
-              alt={shop.heroImageAlt}
-              className="w-full h-80 object-cover rounded-xl"
-            />
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {showGalleryModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setShowGalleryModal(false)}
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-surface-paper border border-outline rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-headline font-semibold text-base text-primary">
+                  {shop.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowGalleryModal(false)}
+                  className="p-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img
+                src={shop.heroImageUrl}
+                alt={shop.heroImageAlt}
+                className="w-full h-80 object-cover rounded-xl"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

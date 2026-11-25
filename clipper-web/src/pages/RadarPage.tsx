@@ -1,4 +1,5 @@
 import { ArrowRight, Clock, Crosshair, Minus, Plus, Scissors, Star } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
@@ -177,11 +178,15 @@ export function RadarPage() {
         <section className="w-full max-w-[1520px] mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
           {/* LEFT: Barbershops Feed */}
           <div className="lg:col-span-7 flex flex-col gap-4">
-            {filteredShops.map((shop) => {
+            {filteredShops.map((shop, index) => {
               const isSelected = shop.id === activeShop.id;
               return (
-                <article
+                <motion.article
+                  layout
                   key={shop.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.24) }}
                   onClick={() => setSelectedShopId(shop.id)}
                   className={`bg-surface-paper rounded-2xl p-6 border transition-all cursor-pointer ${
                     isSelected
@@ -284,7 +289,7 @@ export function RadarPage() {
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -357,36 +362,45 @@ export function RadarPage() {
                 </div>
 
                 {/* Bottom-left Preview Card */}
-                <div className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3.5 shadow-lg">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <div>
-                      <div className="font-headline font-semibold text-sm text-primary">
-                        {activeShop.name}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeShop.id}
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3.5 shadow-lg"
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <div>
+                        <div className="font-headline font-semibold text-sm text-primary">
+                          {activeShop.name}
+                        </div>
+                        <div className="text-xs text-on-surface-variant">
+                          {activeShop.featuredBarber} • {activeShop.featuredSpecialty}
+                        </div>
                       </div>
-                      <div className="text-xs text-on-surface-variant">
-                        {activeShop.featuredBarber} • {activeShop.featuredSpecialty}
-                      </div>
+                      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-on-surface">
+                        <Star className="w-3.5 h-3.5 text-accent fill-accent" />
+                        {activeShop.rating}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-on-surface">
-                      <Star className="w-3.5 h-3.5 text-accent fill-accent" />
-                      {activeShop.rating}
-                    </span>
-                  </div>
 
-                  <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-outline">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-live">
-                      <span className="w-1.5 h-1.5 rounded-full bg-live" />
-                      Livre às {activeShop.slots[0]?.time}
-                    </span>
-                    <Link
-                      to={`/barbearia/${activeShop.id}`}
-                      className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90 transition-opacity inline-flex items-center gap-1"
-                    >
-                      <span>Reservar</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
+                    <div className="flex items-center justify-between pt-2.5 mt-2 border-t border-outline">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-live">
+                        <span className="w-1.5 h-1.5 rounded-full bg-live" />
+                        Livre às {activeShop.slots[0]?.time}
+                      </span>
+                      <Link
+                        to={`/barbearia/${activeShop.id}`}
+                        className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:opacity-90 transition-opacity inline-flex items-center gap-1"
+                      >
+                        <span>Reservar</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
 
                 {/* Zoom Controls */}
                 <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
