@@ -3,31 +3,28 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ApiError } from '../lib/api';
+import { checkIsB2BUser } from '../types/auth';
 
 export function LoginPage() {
-  const { login, loginDemo, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, isB2BUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const state = location.state as { from?: string } | null;
-  const redirectTo = state?.from ?? '/meus-agendamentos';
-  const isFromB2B = redirectTo.startsWith('/b2b');
+  const requestedFrom = state?.from;
 
-  const [email, setEmail] = useState(
-    isFromB2B ? 'b2b.demo@clipper.app' : 'guilherme.demo@clipper.app',
-  );
-  const [password, setPassword] = useState('Clipper@2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to={redirectTo} replace />;
-  }
-
-  function handleDemoLogin(role: 'Customer' | 'BarberShopOwner') {
-    loginDemo(role);
-    const target = role === 'BarberShopOwner' ? '/b2b' : redirectTo;
-    navigate(target, { replace: true });
+    const defaultTarget = isB2BUser ? '/b2b' : '/meus-agendamentos';
+    const target =
+      requestedFrom && !(requestedFrom.startsWith('/b2b') && !isB2BUser)
+        ? requestedFrom
+        : defaultTarget;
+    return <Navigate to={target} replace />;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -35,8 +32,14 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await login({ email, password });
-      navigate(redirectTo, { replace: true });
+      const loggedUser = await login({ email, password });
+      const b2b = checkIsB2BUser(loggedUser);
+      const defaultTarget = b2b ? '/b2b' : '/meus-agendamentos';
+      const target =
+        requestedFrom && !(requestedFrom.startsWith('/b2b') && !b2b)
+          ? requestedFrom
+          : defaultTarget;
+      navigate(target, { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : 'Erro ao autenticar. Verifique suas credenciais.',
@@ -113,7 +116,7 @@ export function LoginPage() {
               </h2>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-on-surface-variant">E-mail</span>
                 <div className="flex items-center gap-2.5 border border-outline rounded-xl bg-surface-container-low/60 px-3.5 py-3 focus-within:border-primary focus-within:bg-white transition-colors">
@@ -159,34 +162,11 @@ export function LoginPage() {
               </button>
             </form>
 
-            {/* Quick Demo Access */}
-            <div className="p-4 rounded-xl bg-surface-container-low border border-outline space-y-2.5">
-              <div className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
-                Acesso rápido para demonstração
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleDemoLogin('Customer')}
-                  className="py-2.5 px-3 rounded-lg bg-surface-paper hover:bg-surface-container text-on-surface border border-outline font-medium transition-colors cursor-pointer"
-                >
-                  Entrar como Cliente
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDemoLogin('BarberShopOwner')}
-                  className="py-2.5 px-3 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors cursor-pointer"
-                >
-                  Entrar como Barbearia (B2B)
-                </button>
-              </div>
-            </div>
-
             <div className="pt-4 border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <span className="text-on-surface-variant">Ainda não tem conta?</span>
               <Link
                 to="/register"
-                state={{ from: redirectTo }}
+                state={requestedFrom ? { from: requestedFrom } : undefined}
                 className="font-semibold text-primary hover:text-accent transition-colors"
               >
                 Criar conta gratuitamente →

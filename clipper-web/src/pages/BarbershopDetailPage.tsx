@@ -1,9 +1,16 @@
-import { ArrowRight, Check, MapPin, ShieldCheck, Star, Timer, X } from 'lucide-react';
+import { ArrowRight, Check, MapPin, RefreshCw, ShieldCheck, Star, Timer, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
-import { getBarbershopById, type BarbershopDetail } from '../data/mockBarbershopDetail';
+import { getBarbershopById, type TimeSlotOption } from '../data/mockBarbershopDetail';
+import {
+  fetchBarberSlotsForDate,
+  fetchBarbershopDetailById,
+  holdSlotOnApi,
+  resolveNumericShopId,
+  type BarbershopDetailWithApi,
+} from '../lib/clipperApi';
 import type { CheckoutBookingState } from '../types/booking';
 
 function addMinutes(timeStr: string, minutesToAdd: number): string {
@@ -20,23 +27,67 @@ function formatBRL(value: number): string {
 
 export function BarbershopDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const shop = useMemo(() => getBarbershopById(id), [id]);
+  const fallbackShop = useMemo<BarbershopDetailWithApi>(() => getBarbershopById(id), [id]);
+  const [loadedShop, setLoadedShop] = useState<{
+    paramId: string | undefined;
+    shop: BarbershopDetailWithApi;
+  } | null>(null);
 
-  return <BarbershopDetailContent key={shop.id} shop={shop} />;
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchBarbershopDetailById(id)
+      .then((apiShop) => {
+        if (!cancelled) {
+          setLoadedShop({ paramId: id, shop: apiShop });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadedShop({ paramId: id, shop: getBarbershopById(id) });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const isLoadingShop = loadedShop?.paramId !== id;
+  const shop = !isLoadingShop && loadedShop ? loadedShop.shop : fallbackShop;
+
+  return (
+    <BarbershopDetailContent
+      key={`${shop.id}-${shop.numericShopId ?? 'mock'}`}
+      shop={shop}
+      isLoadingShop={isLoadingShop}
+    />
+  );
 }
 
-function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
+function BarbershopDetailContent({
+  shop,
+  isLoadingShop,
+}: {
+  shop: BarbershopDetailWithApi;
+  isLoadingShop: boolean;
+}) {
   const navigate = useNavigate();
   const firstBarberId = shop.barbers[0].id;
   const firstAvailableSlot =
     shop.slotsByBarber[firstBarberId]?.find((s) => s.status !== 'occupied')?.time ?? '15:15';
 
-  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(() =>
-    shop.services.filter((s) => s.defaultSelected).map((s) => s.id),
-  );
+  const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>(() => {
+    const defaults = shop.services.filter((s) => s.defaultSelected).map((s) => s.id);
+    return defaults.length > 0 ? defaults : [shop.services[0]?.id].filter(Boolean);
+  });
   const [selectedBarberId, setSelectedBarberId] = useState<string>(firstBarberId);
   const [selectedDateId, setSelectedDateId] = useState<string>(shop.dates[0].id);
   const [selectedSlotTime, setSelectedSlotTime] = useState<string>(firstAvailableSlot);
+  const [dynamicSlots, setDynamicSlots] = useState<Record<string, TimeSlotOption[]>>(
+    () => shop.slotsByBarber,
+  );
+  const [isHoldingSlot, setIsHoldingSlot] = useState<boolean>(false);
   const [lockSeconds, setLockSeconds] = useState<number>(292);
   const [showGalleryModal, setShowGalleryModal] = useState<boolean>(false);
 
@@ -54,9 +105,71 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
   const selectedBarber =
     shop.barbers.find((b) => b.id === selectedBarberId) ?? shop.barbers[0];
   const selectedDate = shop.dates.find((d) => d.id === selectedDateId) ?? shop.dates[0];
-  const barberSlots = shop.slotsByBarber[selectedBarber.id] ?? shop.slotsByBarber['diego-r'];
-
   const effectiveDuration = totalDuration > 0 ? totalDuration : 30;
+  const selectedServicesKey = selectedServiceIds.join(',');
+
+  // Refresh availability dynamically when date, barber, or services change on an API-backed shop
+  useEffect(() => {
+    const numericBarberId =
+      shop.barberNumericIds?.[selectedBarber.id] ??
+      (Number.isInteger(Number(selectedBarber.id)) ? Number(selectedBarber.id) : null);
+
+    if (!numericBarberId) return;
+
+    const numericServiceIds = selectedServicesKey
+      .split(',')
+      .filter(Boolean)
+      .map(
+        (sId) =>
+          shop.serviceNumericIds?.[sId] ?? (Number.isInteger(Number(sId)) ? Number(sId) : null),
+      )
+      .filter((n): n is number => n !== null && n > 0);
+
+    let cancelled = false;
+
+    fetchBarberSlotsForDate({
+      barberId: numericBarberId,
+      dateIso: selectedDate.id,
+      serviceIds: numericServiceIds.length > 0 ? numericServiceIds : undefined,
+      durationMinutes: effectiveDuration,
+    })
+      .then((slots) => {
+        if (cancelled || slots.length === 0) return;
+        const key = `${selectedBarber.id}:${selectedDate.id}`;
+        setDynamicSlots((prev) => ({
+          ...prev,
+          [selectedBarber.id]: slots,
+          [key]: slots,
+        }));
+        setSelectedSlotTime((curr) =>
+          slots.some((s) => s.time === curr && s.status !== 'occupied')
+            ? curr
+            : (slots.find((s) => s.status !== 'occupied')?.time ?? curr),
+        );
+      })
+      .catch(() => {
+        // Keep existing slots fallback
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    shop.barberNumericIds,
+    shop.serviceNumericIds,
+    selectedBarber.id,
+    selectedDate.id,
+    effectiveDuration,
+    selectedServicesKey,
+  ]);
+
+  const barberSlots =
+    dynamicSlots[`${selectedBarber.id}:${selectedDate.id}`] ??
+    dynamicSlots[selectedBarber.id] ??
+    shop.slotsByBarber[selectedBarber.id] ??
+    shop.slotsByBarber['diego-r'] ??
+    [];
+
   const endTime = addMinutes(selectedSlotTime, effectiveDuration);
 
   const lockMin = String(Math.floor(lockSeconds / 60)).padStart(2, '0');
@@ -87,33 +200,81 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
 
   function handleSelectBarber(barberId: string) {
     setSelectedBarberId(barberId);
-    const firstAvailable = shop.slotsByBarber[barberId]?.find((s) => s.status !== 'occupied');
+    const slots = dynamicSlots[barberId] ?? shop.slotsByBarber[barberId];
+    const firstAvailable = slots?.find((s) => s.status !== 'occupied');
     if (firstAvailable) {
       setSelectedSlotTime(firstAvailable.time);
     }
   }
 
-  function handleProceedToCheckout() {
+  async function handleProceedToCheckout() {
+    if (isHoldingSlot) return;
+
+    const numericShopId = shop.numericShopId ?? resolveNumericShopId(shop.id) ?? 1;
+    const numericBarberId =
+      shop.barberNumericIds?.[selectedBarber.id] ??
+      (Number.isInteger(Number(selectedBarber.id)) ? Number(selectedBarber.id) : 1);
+
+    const mappedServices = selectedServices.map((s, idx) => {
+      const numId =
+        shop.serviceNumericIds?.[s.id] ??
+        (Number.isInteger(Number(s.id)) ? Number(s.id) : idx + 1);
+      return {
+        id: s.id,
+        numericId: numId,
+        name: s.name,
+        durationMin: s.durationMin,
+        price: s.price,
+      };
+    });
+
+    const numericServiceIds = mappedServices
+      .map((s) => s.numericId)
+      .filter((n): n is number => typeof n === 'number' && n > 0);
+
+    let holdToken: string | undefined;
+    let holdRemainingSeconds: number | undefined;
+
+    setIsHoldingSlot(true);
+    try {
+      const holdRes = await holdSlotOnApi({
+        barberId: numericBarberId,
+        barberShopId: numericShopId,
+        date: selectedDate.id,
+        startTime: selectedSlotTime,
+        serviceId: numericServiceIds[0],
+        serviceIds: numericServiceIds,
+        durationMinutes: effectiveDuration,
+        holdDurationSeconds: 300,
+      });
+      holdToken = holdRes.holdToken;
+      holdRemainingSeconds = holdRes.remainingSeconds;
+    } catch {
+      // Proceed even if backend hold endpoint is offline
+    } finally {
+      setIsHoldingSlot(false);
+    }
+
     const checkoutState: CheckoutBookingState = {
       shopId: shop.id,
+      numericShopId,
       shopName: shop.name,
       shopAddress: shop.address,
+      barberId: numericBarberId,
       barberName: selectedBarber.name,
       barberInitials: selectedBarber.initials,
       barberBench: selectedBarber.bench,
       barberRating: selectedBarber.rating,
       barberCutsCount: selectedBarber.cutsCount,
       dateLabel: selectedDate.label,
+      dateIso: selectedDate.id,
       startTime: selectedSlotTime,
       endTime,
       totalDuration: effectiveDuration,
       totalPrice,
-      services: selectedServices.map((s) => ({
-        id: s.id,
-        name: s.name,
-        durationMin: s.durationMin,
-        price: s.price,
-      })),
+      holdToken,
+      holdRemainingSeconds,
+      services: mappedServices,
     };
     navigate('/checkout', { state: checkoutState });
   }
@@ -137,6 +298,9 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
             </div>
 
             <div className="flex items-center gap-3">
+              {isLoadingShop && (
+                <RefreshCw className="w-3.5 h-3.5 text-accent animate-spin" />
+              )}
               <span className="inline-flex items-center gap-1.5 text-live font-medium">
                 <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
                 {shop.availableBenches} cadeiras livres agora
@@ -541,10 +705,13 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
 
                   <button
                     type="button"
-                    onClick={handleProceedToCheckout}
-                    className="w-full py-3.5 px-4 rounded-xl bg-accent hover:opacity-90 text-white text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={isHoldingSlot}
+                    onClick={() => void handleProceedToCheckout()}
+                    className="w-full py-3.5 px-4 rounded-xl bg-accent hover:opacity-90 disabled:opacity-60 text-white text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>Continuar para confirmação</span>
+                    <span>
+                      {isHoldingSlot ? 'Reservando horário...' : 'Continuar para confirmação'}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -590,11 +757,24 @@ function BarbershopDetailContent({ shop }: { shop: BarbershopDetail }) {
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <img
-                src={shop.heroImageUrl}
-                alt={shop.heroImageAlt}
-                className="w-full h-80 object-cover rounded-xl"
-              />
+              {shop.galleryImages && shop.galleryImages.length > 1 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto">
+                  {shop.galleryImages.map((imgUrl, idx) => (
+                    <img
+                      key={`${imgUrl}-${idx}`}
+                      src={imgUrl}
+                      alt={`${shop.name} foto ${idx + 1}`}
+                      className="w-full h-56 object-cover rounded-xl"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <img
+                  src={shop.heroImageUrl}
+                  alt={shop.heroImageAlt}
+                  className="w-full h-80 object-cover rounded-xl"
+                />
+              )}
             </motion.div>
           </motion.div>
         )}

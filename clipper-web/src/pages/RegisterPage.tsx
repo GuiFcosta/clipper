@@ -12,15 +12,16 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { ApiError } from '../lib/api';
+import { geocodePortugalAddress } from '../lib/geocoding';
 import type { RegisterRequest } from '../types/auth';
 
 export function RegisterPage() {
-  const { register, isAuthenticated } = useAuth();
+  const { register, isAuthenticated, isB2BUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const state = location.state as { from?: string } | null;
-  const redirectTo = state?.from ?? '/meus-agendamentos';
+  const requestedFrom = state?.from;
 
   const [role, setRole] = useState<RegisterRequest['role']>('Customer');
   const [fullName, setFullName] = useState('');
@@ -34,7 +35,12 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to={redirectTo} replace />;
+    const defaultTarget = isB2BUser ? '/b2b' : '/meus-agendamentos';
+    const target =
+      requestedFrom && !(requestedFrom.startsWith('/b2b') && !isB2BUser)
+        ? requestedFrom
+        : defaultTarget;
+    return <Navigate to={target} replace />;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -48,6 +54,23 @@ export function RegisterPage() {
 
     setSubmitting(true);
     try {
+      let geoCoords: {
+        lat?: string;
+        lng?: string;
+        neighborhood?: string;
+        city?: string;
+      } = {};
+
+      if (role === 'BarberShopOwner' && barberShopAddress.trim()) {
+        const resolved = await geocodePortugalAddress(barberShopAddress.trim());
+        geoCoords = {
+          lat: String(resolved.lat),
+          lng: String(resolved.lng),
+          neighborhood: resolved.neighborhood,
+          city: resolved.city,
+        };
+      }
+
       await register({
         fullName,
         email,
@@ -59,10 +82,19 @@ export function RegisterPage() {
           ? {
               barberShopName: barberShopName.trim() || undefined,
               barberShopAddress: barberShopAddress.trim() || undefined,
+              barberShopNeighborhood: geoCoords.neighborhood,
+              barberShopCity: geoCoords.city,
+              barberShopLatitude: geoCoords.lat,
+              barberShopLongitude: geoCoords.lng,
             }
           : {}),
       });
-      navigate(redirectTo, { replace: true });
+      const defaultTarget = role === 'BarberShopOwner' ? '/b2b' : '/meus-agendamentos';
+      const target =
+        requestedFrom && !(requestedFrom.startsWith('/b2b') && role !== 'BarberShopOwner')
+          ? requestedFrom
+          : defaultTarget;
+      navigate(target, { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erro ao criar conta. Verifique os dados.');
     } finally {
@@ -227,7 +259,7 @@ export function RegisterPage() {
 
                   <label className="flex flex-col gap-1.5">
                     <span className="text-xs font-medium text-on-surface-variant">
-                      Endereço da unidade *
+                      Morada da unidade (Portugal) *
                     </span>
                     <div className="flex items-center gap-2 border border-outline rounded-xl bg-surface-container-low/60 px-3 py-2.5 focus-within:border-primary focus-within:bg-white transition-colors">
                       <MapPin className="w-4 h-4 text-on-surface-variant shrink-0" />
@@ -236,7 +268,7 @@ export function RegisterPage() {
                         required
                         value={barberShopAddress}
                         onChange={(e) => setBarberShopAddress(e.target.value)}
-                        placeholder="Rua, número - Bairro"
+                        placeholder="Ex: Avenida da Liberdade 144, Lisboa"
                         className="w-full bg-transparent text-sm text-on-surface focus:outline-none"
                       />
                     </div>
@@ -299,7 +331,7 @@ export function RegisterPage() {
               <span className="text-on-surface-variant">Já possui uma conta?</span>
               <Link
                 to="/login"
-                state={{ from: redirectTo }}
+                state={requestedFrom ? { from: requestedFrom } : undefined}
                 className="font-semibold text-primary hover:text-accent transition-colors"
               >
                 Entrar na minha conta →
