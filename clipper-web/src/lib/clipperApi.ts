@@ -66,12 +66,6 @@ const FALLBACK_MAP_COORDS = [
   { x: 510, y: 380 },
 ];
 
-const FALLBACK_HERO_IMAGES = [
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDtZvkM4PbeRlyxwJWdXTY8nga17_RKgC353s41WoUKpMAi2gQAU8KMneOoTinq9mZRDmzrv4ysRMFD-TRKhtJHM924HFV99E0DoUMlGOxHPqxfcaipHjVe92YaY7gBYSPoBpGYOO90BBg72VLWG2ZzpXwmUI05g4w5A5fiUcb3qafvHfWi92KAkMU5joVxyiL_kiKS4fdxYhnIurjx_-mcwFSXk3wy9fQXIXNbCVuqZGH4uPQDDXlbWy-UGUiJ50eMTVYBoHFpXyeq',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuA_ivKZkFndw7z-mRC4oHSAbw9syoKqcyIwH7cG4y1r9f13RgGQ7eYGbcAZ60Z_TAjYRARDN63zRQUZmHXQpRhlddgLNauSBdBTiwh4OdQPWb0eDWGKt4mTg87zGv_wC4mCQGWXGYJBC6oeVj93YLc0cnevyyXGv00cRbEUTko5gbTOw7B6arrHQPQh4uFlmGQSmTxCvxp66P80t4YkxtAK5ATj28C4EKllZ_I5jSC_36CuIIQtRuTYcBc3EO0RolLMjhyfc_lzWnxB',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuBgw3i6CElEe3Dv0g0ALT3wNNiV1L2MCXuk5-eapVLugujufae1LEbRQzNr-7uOcQ6yd8KIm8vUaWd_21LS6P6OAeXwOXdQkBcR9Swv5VNHKO73W0Nus-IxpmL4O1-OHHzJINBlEw0QIhmKQVosPP5A6M6K8ipeuXDMcxOPLW4Y-DZxQqCZJQ1YleuBosx3yK9spLmqBRaFdZYSjQb7n0OTDxz5CNUrkm-EDq0qhwzshQhaw6veAfMmhr9JcrNJR6D-oOVnYzoE1Yuq',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDHzHlMIfaKrBujOwVRB1Bj3T-KNRj-T1rOX_cr9BJ1QUK4JHF0wRgn8iCEa8oP-NgfAAtedKQuaQe0sTPuD1iuU0cz-1_ljLjGb9Oa_ZBKc8ltDJBgnR97eHS1W9OLcQtRXk8WKw6zgAVN8cSg7zl58hjrp0xiB4iXq1DtMv7qUQsOa9kNl_Uc_jdA-7PiQEIQiucNfDJlJ5jLwNpp-QT4e2lvqCh24orZ8QCgiAiw28Rr268q8-oWjZT0p6Fbt2k6OoScq96rxZRN',
-];
 
 export function resolveNumericShopId(rawId: string | number | undefined): number | null {
   if (typeof rawId === 'number' && Number.isFinite(rawId)) return rawId;
@@ -465,10 +459,7 @@ export async function fetchBarbershopDetailById(
   if (shopDto.styleTag) amenities.push(shopDto.styleTag.toUpperCase());
   amenities.push('WI-FI & CAFÉ CORTESIA');
 
-  const heroImageUrl =
-    shopDto.imageUrl ||
-    FALLBACK_HERO_IMAGES[(numericId - 1) % FALLBACK_HERO_IMAGES.length] ||
-    fallback.heroImageUrl;
+  const heroImageUrl = shopDto.imageUrl || '';
 
   const onlineBarbersCount =
     barbersDto.filter((b) => b.isOnline !== false).length || mappedBarbers.length;

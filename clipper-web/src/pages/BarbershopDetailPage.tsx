@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
+import { BarbershopImage } from '../components/common/BarbershopImage';
 import { getBarbershopById, type TimeSlotOption } from '../data/mockBarbershopDetail';
 import {
   fetchBarberSlotsForDate,
@@ -358,10 +359,11 @@ function BarbershopDetailContent({
 
             {/* Right Photo */}
             <div className="lg:col-span-4 relative min-h-[260px] lg:min-h-full overflow-hidden">
-              <img
+              <BarbershopImage
                 src={shop.heroImageUrl}
                 alt={shop.heroImageAlt}
                 className="absolute inset-0 w-full h-full object-cover"
+                iconClassName="w-12 h-12 text-on-surface-variant/60"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-end p-4">
                 <button
@@ -760,19 +762,21 @@ function BarbershopDetailContent({
               {shop.galleryImages && shop.galleryImages.length > 1 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto">
                   {shop.galleryImages.map((imgUrl, idx) => (
-                    <img
+                    <BarbershopImage
                       key={`${imgUrl}-${idx}`}
                       src={imgUrl}
                       alt={`${shop.name} foto ${idx + 1}`}
                       className="w-full h-56 object-cover rounded-xl"
+                      iconClassName="w-10 h-10 text-on-surface-variant/60"
                     />
                   ))}
                 </div>
               ) : (
-                <img
+                <BarbershopImage
                   src={shop.heroImageUrl}
                   alt={shop.heroImageAlt}
                   className="w-full h-80 object-cover rounded-xl"
+                  iconClassName="w-12 h-12 text-on-surface-variant/60"
                 />
               )}
             </motion.div>

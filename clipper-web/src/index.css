@@ -37,3 +37,7 @@
     color: #191F28;
   }
 }
+
+.clipper-map-tiles {
+  filter: saturate(0.65) brightness(1.03) contrast(0.96);
+}

@@ -13,11 +13,6 @@ import {
   parseCoordinateNumber,
 } from './geocoding';
 
-const FALLBACK_IMAGES = [
-  'https://lh3.googleusercontent.com/aida/ALJJyrDVUyPv5pc8r7MajDs5v2SCZ4PKsI4JKetfP3yCf7Dv4hYw54shaptgHTsWLPO3Ye-xNuIJME6To6Y1N0BuUMxUwL-PgtJgEiYC4iwRUhYkU6ae2FiFOPlSiNQavT2yYMywLFySMubHvZgQWqAmxP59uAXRkMMo90pBMu6d7H7gehktnNSsmI-4-uBCtf8NBUcXt_cXogCzFXjcvXDAXznMw36b9sK5vsxbk2zb72Y7y7QAPKt4cXY2mAEi',
-  'https://lh3.googleusercontent.com/aida/ALJJyrApnL2z-TCuqsewM5DfSo-0jqNwuKnX_FuAJEOR_RWwYunm9FebEG0AbVGwio9iw1Yttp0QShqcgoMxa3O5-a5tX3bEP2zrb8XljfTK7SE-KhPLMgHPEZzZhsQdz_pDCNgywuTZT1v-Ut6X-Tl31awjxNivQ3H4Fidhu6NtKVcaAOQGQPbWRNutfGpo2WIMvo06GQWuYC2Tv-DG-h33JhZi5ZvbepDQN6_TMJqqzojqba4uumoER6LtXt8_',
-  'https://lh3.googleusercontent.com/aida/ALJJyrCzJeYOiso62V8K1VbnL82eZUv4uWfffOFVNrQ45KoIHpzKbfBiaMg1TbfclLLtOZ00lbcLO5_8pMlh7IvAM2na7LNo89Tn5azRoHpvWTU3hISJkGG9r47oOzZapbJxn5H3BoL_JAak60Hp6hjetnGoHPdROPvK3HL_tfHNh_yMC5A38aQrus3hBEWDjD7IksaNUSsHs_ClDfx2kd_8KI20QZbdIbjn25KgMwNd2E-weUm9tMaY4t_zStUe',
-];
 
 const FALLBACK_STYLES: { category: Exclude<StyleCategory, 'todos'>; label: string }[] = [
   { category: 'classica', label: 'Clássica & Speakeasy' },
@@ -234,7 +229,7 @@ export async function fetchLandingData(params?: {
             'Atendimento com hora marcada, técnica apurada e ambiente pensado para si.',
           startingPrice: minPriceValue > 0 ? formatCurrencyBRL(minPriceValue) : 'Sob consulta',
           minPriceValue,
-          imageUrl: item.imageUrl || FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
+          imageUrl: item.imageUrl || '',
           slots: (item.nextSlots ?? []).slice(0, 3).map(formatTimeSpan),
           totalSlotsToday: item.totalAvailableSlotsToday,
           primaryBarber,
@@ -330,7 +325,7 @@ export async function fetchLandingData(params?: {
             'Atendimento com hora marcada, técnica apurada e ambiente pensado para si.',
           startingPrice: primaryService ? formatCurrencyBRL(primaryService.price) : 'Sob consulta',
           minPriceValue,
-          imageUrl: shop.imageUrl || FALLBACK_IMAGES[index % FALLBACK_IMAGES.length],
+          imageUrl: shop.imageUrl || '',
           slots: formattedSlots.slice(0, 3),
           totalSlotsToday: formattedSlots.length,
           primaryBarber,

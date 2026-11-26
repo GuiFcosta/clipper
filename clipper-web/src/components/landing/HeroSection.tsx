@@ -8,6 +8,7 @@ import {
 } from '../../data/mockLandingData';
 import { resolveFallbackPortugalCoords } from '../../lib/geocoding';
 import type { LandingBarbershop } from '../../types/barbershop';
+import { BarbershopImage } from '../common/BarbershopImage';
 import { ClipperInteractiveMap, type InteractiveMapPin } from '../map/ClipperInteractiveMap';
 
 interface HeroSectionProps {
@@ -230,10 +231,11 @@ export function HeroSection({
                     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
                     className="absolute bottom-4 left-4 z-[500] w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3"
                   >
-                    <img
+                    <BarbershopImage
                       src={selectedShop.imageUrl}
                       alt={selectedShop.name}
-                      className="w-16 h-16 rounded-lg object-cover shrink-0"
+                      className="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline/60"
+                      iconClassName="w-6 h-6 text-on-surface-variant"
                     />
                     <div className="flex flex-col min-w-0 flex-1 gap-0.5">
                       <span className="text-sm font-medium text-on-surface truncate">

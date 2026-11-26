@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { StyleCategory } from '../../data/mockLandingData';
 import type { LandingBarbershop } from '../../types/barbershop';
 import type { CheckoutBookingState } from '../../types/booking';
+import { BarbershopImage } from '../common/BarbershopImage';
 
 interface LiveAvailabilitySectionProps {
   activeCategory: StyleCategory;
@@ -191,11 +192,12 @@ export function LiveAvailabilitySection({
                   to={`/barbearia/${shop.id}`}
                   className="relative aspect-[16/10] w-full overflow-hidden block"
                 >
-                  <img
+                  <BarbershopImage
                     src={shop.imageUrl}
                     alt={shop.name}
                     loading="lazy"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    iconClassName="w-10 h-10 text-on-surface-variant/60"
                   />
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-surface-paper/90 backdrop-blur-md text-[11px] font-semibold text-on-surface border border-outline/60">
                     {shop.styleTag}
