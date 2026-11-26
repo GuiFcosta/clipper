@@ -1,13 +1,14 @@
-import { ArrowRight, MapPin, Minus, Plus, Scissors, Star } from 'lucide-react';
+import { ArrowRight, MapPin, Scissors, Star } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   HERO_FILTER_PILLS,
-  MAP_BACKGROUND_URL,
   type StyleCategory,
 } from '../../data/mockLandingData';
+import { resolveFallbackPortugalCoords } from '../../lib/geocoding';
 import type { LandingBarbershop } from '../../types/barbershop';
+import { ClipperInteractiveMap, type InteractiveMapPin } from '../map/ClipperInteractiveMap';
 
 interface HeroSectionProps {
   activeCategory: StyleCategory;
@@ -36,11 +37,30 @@ export function HeroSection({
   totalSlotsToday,
   isLoading,
 }: HeroSectionProps) {
-  const mapPins = shops.slice(0, 4);
+  const mapPins = shops.slice(0, 8);
   const [activeShopId, setActiveShopId] = useState<number | null>(null);
-  const [zoom, setZoom] = useState<number>(1);
 
   const selectedShop = mapPins.find((s) => s.id === activeShopId) ?? mapPins[0] ?? null;
+
+  const interactivePins = useMemo<InteractiveMapPin[]>(
+    () =>
+      mapPins.map((shop, idx) => {
+        const fallback = resolveFallbackPortugalCoords(shop.address, shop.neighborhood, idx);
+        const lat = shop.latitude ?? fallback.lat;
+        const lng = shop.longitude ?? fallback.lng;
+        return {
+          id: String(shop.id),
+          name: shop.name,
+          shortLabel: shop.name.split(' ').slice(0, 2).join(' '),
+          address: shop.address,
+          neighborhood: shop.neighborhood,
+          lat,
+          lng,
+          nextSlot: shop.slots[0],
+        };
+      }),
+    [mapPins],
+  );
 
   function handleFormSubmit(e: FormEvent) {
     e.preventDefault();
@@ -61,7 +81,7 @@ export function HeroSection({
           <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-surface-paper border border-outline shadow-xs">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
             <span className="text-xs font-medium text-on-surface-variant">
-              Agendamento em tempo real • São Paulo
+              Agendamento em tempo real
             </span>
           </div>
 
@@ -95,7 +115,7 @@ export function HeroSection({
                   type="text"
                   value={locationQuery}
                   onChange={(e) => onLocationChange(e.target.value)}
-                  placeholder="Pinheiros, Jardins..."
+                  placeholder="Chiado, Av. da Liberdade, Porto..."
                   className="w-full bg-transparent text-sm text-on-surface placeholder:text-slate-400 focus:outline-none truncate"
                 />
               </div>
@@ -170,7 +190,7 @@ export function HeroSection({
           </div>
         </motion.div>
 
-        {/* Right Column (50%) - LIVE MAP FRAME */}
+        {/* Right Column (50%) - LIVE INTERACTIVE MAP FRAME */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -179,77 +199,23 @@ export function HeroSection({
         >
           <div className="relative w-full h-[460px] lg:h-[520px] rounded-2xl bg-surface-paper p-2 border border-outline shadow-[0_12px_36px_-8px_rgba(25,31,40,0.08)] overflow-hidden">
             <div className="relative w-full h-full rounded-xl bg-surface-container overflow-hidden">
-              {/* Map Background + Architectural Street Grid */}
-              <div
-                className="absolute inset-0 w-full h-full transition-transform duration-300"
-                style={{ transform: `scale(${zoom})` }}
-              >
-                <div
-                  className="absolute inset-0 w-full h-full bg-cover bg-center opacity-40"
-                  style={{ backgroundImage: `url('${MAP_BACKGROUND_URL}')` }}
-                />
-                <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none opacity-65"
-                  fill="none"
-                  viewBox="0 0 600 520"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M-20 140 L620 180" stroke="white" strokeWidth="8" />
-                  <path d="M-20 310 L620 260" stroke="white" strokeWidth="10" />
-                  <path d="M180 -20 L240 540" stroke="white" strokeWidth="12" />
-                  <path d="M410 -20 L380 540" stroke="white" strokeWidth="7" />
-                  <path d="M80 40 L520 440" stroke="white" strokeDasharray="6 6" strokeWidth="4" />
-                  <rect fill="#E2E8F0" fillOpacity="0.6" height="55" rx="8" width="90" x="260" y="60" />
-                  <rect fill="#E2E8F0" fillOpacity="0.6" height="75" rx="12" width="110" x="70" y="340" />
-                </svg>
-
-                {/* Street Labels */}
-                <span className="absolute top-[25%] left-[12%] text-[11px] font-semibold text-on-surface-variant/70 uppercase tracking-widest pointer-events-none">
-                  Vila Madalena
-                </span>
-                <span className="absolute top-[46%] left-[44%] text-[11px] font-semibold text-on-surface-variant/70 uppercase tracking-widest pointer-events-none">
-                  Av. Faria Lima
-                </span>
-                <span className="absolute top-[65%] left-[62%] text-[11px] font-semibold text-on-surface-variant/70 uppercase tracking-widest pointer-events-none">
-                  Jardins
-                </span>
-                <span className="absolute top-[33%] left-[16%] text-[11px] text-on-surface-variant/60 pointer-events-none">
-                  Rua dos Pinheiros
-                </span>
-
-                {/* Interactive Map Pins from API */}
-                {mapPins.map((shop) => {
-                  const isActive = selectedShop?.id === shop.id;
-                  const nextSlot = shop.slots[0];
-                  const pinLabel = nextSlot ? `${shop.name} • ${nextSlot}` : shop.name;
-                  return (
-                    <button
-                      key={shop.id}
-                      type="button"
-                      onClick={() => setActiveShopId(shop.id)}
-                      className={`absolute ${shop.posClass} -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap max-w-[200px] ${
-                        isActive
-                          ? 'z-20 bg-accent text-on-accent shadow-md scale-105'
-                          : 'z-10 bg-surface-paper text-on-surface shadow-sm hover:bg-primary hover:text-white border border-outline'
-                      }`}
-                    >
-                      {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />}
-                      <span className="truncate">{pinLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <ClipperInteractiveMap
+                pins={interactivePins}
+                selectedPinId={selectedShop ? String(selectedShop.id) : null}
+                onSelectPin={(pinId) => setActiveShopId(Number(pinId))}
+                defaultZoom={14}
+              />
 
               {/* Top-left floating map pill */}
               <Link
                 to="/radar"
-                className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-paper/95 backdrop-blur-md border border-outline shadow-sm hover:border-primary/40 transition-colors"
+                className="absolute top-4 left-4 z-[500] inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-paper/95 backdrop-blur-md border border-outline shadow-sm hover:border-primary/40 transition-colors"
               >
                 <span className="w-2 h-2 rounded-full bg-accent" />
                 <span className="text-xs font-medium text-on-surface">
                   {isLoading
                     ? 'Mapa em Tempo Real • Sincronizando...'
-                    : `Mapa em Tempo Real • ${totalShopsCount} ${totalShopsCount === 1 ? 'barbearia próxima' : 'barbearias próximas'}`}
+                    : `Mapa Interativo • ${totalShopsCount} ${totalShopsCount === 1 ? 'barbearia em Portugal' : 'barbearias em Portugal'}`}
                 </span>
               </Link>
 
@@ -262,7 +228,7 @@ export function HeroSection({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.98 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                    className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3"
+                    className="absolute bottom-4 left-4 z-[500] w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3 shadow-lg flex items-center gap-3"
                   >
                     <img
                       src={selectedShop.imageUrl}
@@ -272,6 +238,9 @@ export function HeroSection({
                     <div className="flex flex-col min-w-0 flex-1 gap-0.5">
                       <span className="text-sm font-medium text-on-surface truncate">
                         {selectedShop.name}
+                      </span>
+                      <span className="text-[11px] text-on-surface-variant truncate">
+                        {selectedShop.address}
                       </span>
                       <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                         <span className="truncate">{selectedShop.neighborhood}</span>
@@ -292,26 +261,6 @@ export function HeroSection({
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              {/* Bottom-right subtle zoom buttons */}
-              <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
-                <button
-                  type="button"
-                  aria-label="Aumentar zoom"
-                  onClick={() => setZoom((z) => Math.min(1.3, Number((z + 0.1).toFixed(2))))}
-                  className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Diminuir zoom"
-                  onClick={() => setZoom((z) => Math.max(0.9, Number((z - 0.1).toFixed(2))))}
-                  className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           </div>
         </motion.div>

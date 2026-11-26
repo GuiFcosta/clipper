@@ -12,8 +12,14 @@ import { MyAppointmentsPage } from './pages/MyAppointmentsPage';
 import { RadarPage } from './pages/RadarPage';
 import { RegisterPage } from './pages/RegisterPage';
 
-function RequireAuth({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+function RequireAuth({
+  children,
+  requireB2B = false,
+}: {
+  children: ReactNode;
+  requireB2B?: boolean;
+}) {
+  const { isAuthenticated, isB2BUser, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -28,11 +34,15 @@ function RequireAuth({ children }: { children: ReactNode }) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 
+  if (requireB2B && !isB2BUser) {
+    return <Navigate to="/meus-agendamentos" replace />;
+  }
+
   return <>{children}</>;
 }
 
 function DashboardRedirect() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isB2BUser, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -46,7 +56,7 @@ function DashboardRedirect() {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role === 'BarberShopOwner') {
+  if (isB2BUser) {
     return <Navigate to="/b2b" replace />;
   }
 
@@ -58,32 +68,32 @@ export default function App() {
     <>
       <CommandPalette />
       <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/radar" element={<RadarPage />} />
-      <Route path="/para-barbearias" element={<ForBarbershopsPage />} />
-      <Route path="/barbearia/:id" element={<BarbershopDetailPage />} />
-      <Route path="/checkout" element={<CheckoutPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route
-        path="/meus-agendamentos"
-        element={
-          <RequireAuth>
-            <MyAppointmentsPage />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/b2b"
-        element={
-          <RequireAuth>
-            <B2BDashboardPage />
-          </RequireAuth>
-        }
-      />
-      <Route path="/dashboard" element={<DashboardRedirect />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/radar" element={<RadarPage />} />
+        <Route path="/para-barbearias" element={<ForBarbershopsPage />} />
+        <Route path="/barbearia/:id" element={<BarbershopDetailPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route
+          path="/meus-agendamentos"
+          element={
+            <RequireAuth>
+              <MyAppointmentsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/b2b"
+          element={
+            <RequireAuth requireB2B>
+              <B2BDashboardPage />
+            </RequireAuth>
+          }
+        />
+        <Route path="/dashboard" element={<DashboardRedirect />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }

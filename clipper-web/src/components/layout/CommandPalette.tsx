@@ -2,6 +2,8 @@ import { ArrowRight, Calendar, Compass, LayoutDashboard, MapPin, Search, Store, 
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { extractNeighborhood, fetchBarberShops } from '../../lib/landingApi';
 
 interface CommandItem {
   id: string;
@@ -12,7 +14,7 @@ interface CommandItem {
   icon: 'shop' | 'radar' | 'appointments' | 'b2b' | 'partner';
 }
 
-const COMMAND_ITEMS: CommandItem[] = [
+const DEFAULT_SHOP_ITEMS: CommandItem[] = [
   {
     id: 'shop-mayfair',
     group: 'Barbearias',
@@ -45,6 +47,9 @@ const COMMAND_ITEMS: CommandItem[] = [
     to: '/barbearia/vertice-studio',
     icon: 'shop',
   },
+];
+
+const NAV_ITEMS: CommandItem[] = [
   {
     id: 'nav-radar',
     group: 'Navegação',
@@ -93,20 +98,61 @@ export function openCommandPalette() {
 
 export function CommandPalette() {
   const navigate = useNavigate();
+  const { isB2BUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [shopItems, setShopItems] = useState<CommandItem[]>(DEFAULT_SHOP_ITEMS);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+
+    fetchBarberShops({ page: 1, pageSize: 12 })
+      .then((res) => {
+        if (cancelled || res.items.length === 0) return;
+        const mapped: CommandItem[] = res.items.map((shop) => {
+          const neighborhood = shop.neighborhood || extractNeighborhood(shop.address);
+          const styleTag = shop.styleTag || 'Atendimento com hora marcada';
+          const rating = shop.averageRating > 0 ? `★ ${shop.averageRating.toFixed(1)}` : 'Novo';
+          return {
+            id: `shop-api-${shop.id}`,
+            group: 'Barbearias',
+            title: shop.name,
+            subtitle: `${neighborhood} • ${styleTag} • ${rating}`,
+            to: `/barbearia/${shop.id}`,
+            icon: 'shop',
+          };
+        });
+        setShopItems(mapped);
+      })
+      .catch(() => {
+        // Keep DEFAULT_SHOP_ITEMS fallback when offline
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  const allItems = useMemo(
+    () => [
+      ...shopItems,
+      ...NAV_ITEMS.filter((item) => item.id !== 'nav-b2b' || isB2BUser),
+    ],
+    [shopItems, isB2BUser],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return COMMAND_ITEMS;
-    return COMMAND_ITEMS.filter(
+    if (!q) return allItems;
+    return allItems.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [allItems, query]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {

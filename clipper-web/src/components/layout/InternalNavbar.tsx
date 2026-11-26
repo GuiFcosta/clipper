@@ -8,12 +8,12 @@ interface InternalNavbarProps {
 }
 
 export function InternalNavbar({ activeTab = 'radar' }: InternalNavbarProps) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isB2BUser, user } = useAuth();
 
   const navItems: { id: 'radar' | 'agendamentos' | 'b2b'; label: string; to: string }[] = [
     { id: 'radar', label: 'Radar Ao Vivo', to: '/radar' },
     { id: 'agendamentos', label: 'Meus Agendamentos', to: '/meus-agendamentos' },
-    { id: 'b2b', label: 'Painel B2B', to: '/b2b' },
+    ...(isB2BUser ? [{ id: 'b2b' as const, label: 'Painel B2B', to: '/b2b' }] : []),
   ];
 
   return (

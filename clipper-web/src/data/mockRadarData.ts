@@ -35,6 +35,10 @@ export interface RadarBarbershop {
   barberInitials?: string[];
   footerNote: string;
   mapCoords: { x: number; y: number };
+  latitude?: number;
+  longitude?: number;
+  rawAddress?: string;
+  city?: string;
   pinLabel: string;
   featuredBarber: string;
   featuredSpecialty: string;
@@ -43,13 +47,15 @@ export interface RadarBarbershop {
 export const RADAR_BARBERSHOPS: RadarBarbershop[] = [
   {
     id: 'grid-lab-01',
-    hubCode: 'HUB #01-PIN',
+    hubCode: 'HUB #01-CHI',
     name: 'GRID // BARBER LAB 01',
-    neighborhood: 'Pinheiros',
+    neighborhood: 'Chiado',
+    city: 'Lisboa',
     distanceKm: 0.4,
-    distanceLabel: '400m de você',
+    distanceLabel: '400m de si',
+    rawAddress: 'Rua Garrett 88, Chiado, Lisboa',
     address:
-      'Rua dos Pinheiros, 412 • Bancadas tech climatizadas com toalha quente japonesa, cerveja artesanal em torneira e visagismo milimétrico estruturado.',
+      'Rua Garrett, 88, Chiado, Lisboa • Bancadas tech climatizadas com toalha quente japonesa, cerveja artesanal em torneira e visagismo milimétrico estruturado.',
     description: 'Bancadas tech climatizadas com toalha quente japonesa.',
     rating: 4.96,
     reviewsCount: '520',
@@ -74,19 +80,23 @@ export const RADAR_BARBERSHOPS: RadarBarbershop[] = [
     barberInitials: ['DR', 'LP', 'AS'],
     footerNote: '3 barbeiros em atendimento',
     mapCoords: { x: 425, y: 415 },
+    latitude: 38.7107,
+    longitude: -9.1421,
     pinLabel: 'LAB 01 • 15:15 ⚡',
     featuredBarber: 'Mestre Diego R.',
     featuredSpecialty: 'Visagismo & Degradê',
   },
   {
     id: 'vertice-studio',
-    hubCode: 'HUB #02-ITA',
+    hubCode: 'HUB #02-LIB',
     name: 'VÉRTICE STUDIO TECH',
-    neighborhood: 'Itaim Bibi',
-    distanceKm: 1.2,
-    distanceLabel: '1.2km de você',
+    neighborhood: 'Av. da Liberdade',
+    city: 'Lisboa',
+    distanceKm: 1.1,
+    distanceLabel: '1.1km de si',
+    rawAddress: 'Avenida da Liberdade 144, Lisboa',
     address:
-      'Rua Joaquim Floriano, 871 • Espaço moderno focado em cortes milimétricos com lâmina de precisão e escaneamento capilar 3D.',
+      'Avenida da Liberdade, 144, Lisboa • Espaço moderno focado em cortes milimétricos com lâmina de precisão e escaneamento capilar 3D.',
     description: 'Espaço moderno focado em cortes milimétricos.',
     rating: 4.98,
     reviewsCount: '840',
@@ -110,19 +120,23 @@ export const RADAR_BARBERSHOPS: RadarBarbershop[] = [
     extraSlotsLabel: '+9 slots',
     footerNote: 'Mestres Renan & Thiago disponíveis',
     mapCoords: { x: 420, y: 690 },
+    latitude: 38.7198,
+    longitude: -9.1456,
     pinLabel: 'VÉRTICE • 15:30',
     featuredBarber: 'Mestre Renan',
     featuredSpecialty: 'Precision & Tesoura',
   },
   {
     id: 'kinetic-cuts',
-    hubCode: 'HUB #03-VMD',
+    hubCode: 'HUB #03-PRE',
     name: 'KINETIC CUTS HUB',
-    neighborhood: 'Vila Madalena',
-    distanceKm: 1.8,
-    distanceLabel: '1.8km de você',
+    neighborhood: 'Príncipe Real',
+    city: 'Lisboa',
+    distanceKm: 1.5,
+    distanceLabel: '1.5km de si',
+    rawAddress: 'Rua Dom Pedro V 56, Príncipe Real, Lisboa',
     address:
-      'Rua Aspicuelta, 220 • Clássicos e street fades com café expresso de torra especial e lounge musical com acústica tratada.',
+      'Rua Dom Pedro V, 56, Príncipe Real, Lisboa • Clássicos e street fades com café expresso de torra especial e lounge musical com acústica tratada.',
     description: 'Clássicos e street fades com lounge musical.',
     rating: 4.92,
     reviewsCount: '310',
@@ -145,19 +159,23 @@ export const RADAR_BARBERSHOPS: RadarBarbershop[] = [
     extraSlotsLabel: '+12 slots',
     footerNote: '4 bancadas operando em tempo real',
     mapCoords: { x: 290, y: 230 },
+    latitude: 38.7161,
+    longitude: -9.1486,
     pinLabel: 'KINETIC • 15:00',
     featuredBarber: 'Lucas Prado',
     featuredSpecialty: 'Street Fade & Mullet',
   },
   {
     id: 'mono-grooming',
-    hubCode: 'HUB #04-JAR',
+    hubCode: 'HUB #04-SAL',
     name: 'MONO GROOMING CO.',
-    neighborhood: 'Jardins',
-    distanceKm: 2.4,
-    distanceLabel: '2.4km de você',
+    neighborhood: 'Saldanha',
+    city: 'Lisboa',
+    distanceKm: 2.3,
+    distanceLabel: '2.3km de si',
+    rawAddress: 'Avenida Fontes Pereira de Melo 35, Saldanha, Lisboa',
     address:
-      'Alameda Lorena, 1640 • Ateliê minimalista com atendimento premium individualizado, cabines privativas e barbearia clássica inglesa.',
+      'Avenida Fontes Pereira de Melo, 35, Saldanha, Lisboa • Ateliê minimalista com atendimento premium individualizado, cabines privativas e barbearia clássica inglesa.',
     description: 'Ateliê minimalista com cabines privativas.',
     rating: 4.99,
     reviewsCount: '1.120',
@@ -178,6 +196,8 @@ export const RADAR_BARBERSHOPS: RadarBarbershop[] = [
     ],
     footerNote: 'Mestre Henrique em atendimento',
     mapCoords: { x: 580, y: 290 },
+    latitude: 38.7315,
+    longitude: -9.1458,
     pinLabel: 'MONO • 15:45 [1 VAGA]',
     featuredBarber: 'Mestre Henrique',
     featuredSpecialty: 'Ritual Clássico Inglês',

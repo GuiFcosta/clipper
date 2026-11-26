@@ -1,10 +1,26 @@
-import { ArrowRight, Clock, Crosshair, Minus, Plus, Scissors, Star } from 'lucide-react';
+import { ArrowRight, Clock, Crosshair, RefreshCw, Scissors, Star } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { InternalNavbar } from '../components/layout/InternalNavbar';
-import { MAP_BACKGROUND_URL } from '../data/mockLandingData';
-import { RADAR_BARBERSHOPS, type RadarBarbershop } from '../data/mockRadarData';
+import {
+  ClipperInteractiveMap,
+  type InteractiveMapPin,
+} from '../components/map/ClipperInteractiveMap';
+import { RADAR_BARBERSHOPS } from '../data/mockRadarData';
+import {
+  fetchRadarBarbershops,
+  getInitials,
+  resolveNumericShopId,
+  type RadarBarbershopWithApi,
+} from '../lib/clipperApi';
+import {
+  calculateHaversineDistanceKm,
+  DEFAULT_PORTUGAL_CENTER,
+  resolveFallbackPortugalCoords,
+  type GeoCoordinate,
+} from '../lib/geocoding';
+import { getTodayDateParam } from '../lib/landingApi';
 import type { CheckoutBookingState } from '../types/booking';
 
 export function RadarPage() {
@@ -18,48 +34,178 @@ export function RadarPage() {
   const [filterPix, setFilterPix] = useState(false);
   const [sortBy, setSortBy] = useState<'slot' | 'distance' | 'rating'>('slot');
 
-  const [selectedShopId, setSelectedShopId] = useState<string>('grid-lab-01');
-  const [mapZoom, setMapZoom] = useState<number>(1);
+  const [apiShops, setApiShops] = useState<RadarBarbershopWithApi[] | null>(null);
+  const [apiTotalBenches, setApiTotalBenches] = useState<number | null>(null);
+  const [isSyncing, setIsSyncing] = useState<boolean>(true);
 
-  const filteredShops = useMemo(() => {
-    const list = RADAR_BARBERSHOPS.filter((shop) => {
+  const [selectedShopId, setSelectedShopId] = useState<string>('grid-lab-01');
+  const [userLocation, setUserLocation] = useState<GeoCoordinate>(DEFAULT_PORTUGAL_CENTER);
+  const [userLocationLabel, setUserLocationLabel] = useState<string>('Lisboa, Portugal');
+
+  const handleRequestGeolocation = useCallback(() => {
+    if (!('geolocation' in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        });
+        setUserLocationLabel('A sua localização atual');
+      },
+      () => {
+        // Keep default Lisbon center if permission is denied
+      },
+      { enableHighAccuracy: true, timeout: 6000 },
+    );
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchRadarBarbershops({
+      radiusKm,
+      service: selectedService,
+      liveOnly,
+      minRating: filterRating ? 4.9 : undefined,
+      openLate: filterLate ? true : undefined,
+      acceptsPix: filterPix ? true : undefined,
+      sortBy,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.shops.length > 0) {
+          setApiShops(res.shops);
+          setApiTotalBenches(res.totalAvailableBenchesNow);
+        } else {
+          setApiShops(null);
+          setApiTotalBenches(null);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setApiShops(null);
+        setApiTotalBenches(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsSyncing(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [radiusKm, selectedService, liveOnly, filterRating, filterLate, filterPix, sortBy]);
+
+  const filteredShops = useMemo<RadarBarbershopWithApi[]>(() => {
+    const rawSource: RadarBarbershopWithApi[] =
+      apiShops && apiShops.length > 0 ? apiShops : RADAR_BARBERSHOPS;
+
+    const source = rawSource.map((shop, idx) => {
+      const fallback = resolveFallbackPortugalCoords(
+        shop.rawAddress || shop.address,
+        shop.neighborhood,
+        idx,
+      );
+      const lat = shop.latitude ?? fallback.lat;
+      const lng = shop.longitude ?? fallback.lng;
+      const distanceKm = calculateHaversineDistanceKm(
+        userLocation.lat,
+        userLocation.lng,
+        lat,
+        lng,
+      );
+      const distanceLabel =
+        distanceKm < 1
+          ? `${Math.round(distanceKm * 1000)}m de si`
+          : `${distanceKm.toFixed(1)}km de si`;
+
+      return {
+        ...shop,
+        latitude: lat,
+        longitude: lng,
+        distanceKm,
+        distanceLabel,
+      };
+    });
+
+    const list = source.filter((shop) => {
       if (shop.distanceKm > radiusKm) return false;
-      if (filterRating && shop.rating < 4.95) return false;
+      if (filterRating && shop.rating < 4.9) return false;
       if (filterLate && !shop.openLate) return false;
       if (filterPix && !shop.acceptsPix1Click) return false;
       return true;
     });
 
-    return [...list].sort((a, b) => {
+    const targetList = list.length > 0 ? list : source;
+
+    return [...targetList].sort((a, b) => {
       if (sortBy === 'distance') return a.distanceKm - b.distanceKm;
       if (sortBy === 'rating') return b.rating - a.rating;
       return a.estimatedCheckinMin - b.estimatedCheckinMin;
     });
-  }, [radiusKm, filterRating, filterLate, filterPix, sortBy]);
+  }, [apiShops, radiusKm, filterRating, filterLate, filterPix, sortBy, userLocation]);
 
-  const activeShop: RadarBarbershop =
+  const activeShop: RadarBarbershopWithApi =
     filteredShops.find((s) => s.id === selectedShopId) ??
     filteredShops[0] ??
     RADAR_BARBERSHOPS[0];
 
-  const totalOpenBenches = filteredShops.reduce((acc, s) => acc + s.availableBenches, 0);
+  const mapPins = useMemo<InteractiveMapPin[]>(
+    () =>
+      filteredShops.map((shop, idx) => {
+        const fallback = resolveFallbackPortugalCoords(
+          shop.rawAddress || shop.address,
+          shop.neighborhood,
+          idx,
+        );
+        return {
+          id: shop.id,
+          name: shop.name,
+          shortLabel: shop.name.split(' ').slice(0, 2).join(' '),
+          address: shop.rawAddress || shop.address,
+          neighborhood: shop.neighborhood,
+          lat: shop.latitude ?? fallback.lat,
+          lng: shop.longitude ?? fallback.lng,
+          nextSlot: shop.slots[0]?.time,
+          isLastSpot: shop.isLastSpot,
+        };
+      }),
+    [filteredShops],
+  );
 
-  function handleQuickSlotCheckout(shop: RadarBarbershop, time: string) {
+  const totalOpenBenches =
+    apiTotalBenches ?? filteredShops.reduce((acc, s) => acc + s.availableBenches, 0);
+
+  function handleQuickSlotCheckout(shop: RadarBarbershopWithApi, time: string) {
+    const duration = shop.primaryServiceDuration ?? 45;
+    const price = shop.primaryServicePrice ?? 135;
+    const numericShopId = shop.numericShopId ?? resolveNumericShopId(shop.id) ?? 1;
+
     const state: CheckoutBookingState = {
       shopId: shop.id,
+      numericShopId,
       shopName: shop.name,
-      shopAddress: `${shop.neighborhood}, São Paulo - SP`,
+      shopAddress: shop.rawAddress || `${shop.neighborhood}, ${shop.city || 'Lisboa'}`,
+      barberId: shop.primaryBarberId ?? 1,
       barberName: shop.featuredBarber,
-      barberInitials: shop.barberInitials?.[0] ?? 'MB',
+      barberInitials: shop.barberInitials?.[0] ?? getInitials(shop.featuredBarber),
       barberBench: 'Bancada #01',
       barberRating: String(shop.rating),
-      barberCutsCount: Number(shop.reviewsCount.replace('.', '')),
+      barberCutsCount: Number(shop.reviewsCount.replace('.', '')) || 120,
       dateLabel: 'Hoje',
+      dateIso: getTodayDateParam(),
       startTime: time,
       endTime: time,
-      totalDuration: 45,
-      totalPrice: 135,
-      services: [{ id: 'corte-barba', name: selectedService, durationMin: 45, price: 135 }],
+      totalDuration: duration,
+      totalPrice: price,
+      services: [
+        {
+          id: String(shop.primaryServiceId ?? 'corte-barba'),
+          numericId: shop.primaryServiceId ?? 1,
+          name: selectedService,
+          durationMin: duration,
+          price,
+        },
+      ],
     };
     navigate('/checkout', { state });
   }
@@ -75,8 +221,15 @@ export function RadarPage() {
             <div className="flex flex-wrap items-center gap-3">
               {/* Location & Radius */}
               <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-container-low border border-outline text-xs">
-                <Crosshair className="w-4 h-4 text-accent shrink-0" />
-                <span className="font-medium text-on-surface">Pinheiros, São Paulo</span>
+                <button
+                  type="button"
+                  onClick={handleRequestGeolocation}
+                  title="Detetar a minha localização em Portugal"
+                  className="inline-flex items-center gap-1.5 text-on-surface hover:text-accent transition-colors cursor-pointer"
+                >
+                  <Crosshair className="w-4 h-4 text-accent shrink-0" />
+                  <span className="font-medium">{userLocationLabel}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setRadiusKm((r) => (r === 3 ? 5 : 3))}
@@ -157,6 +310,9 @@ export function RadarPage() {
 
             {/* Sort & Count */}
             <div className="flex items-center gap-3 text-xs">
+              {isSyncing && (
+                <RefreshCw className="w-3.5 h-3.5 text-accent animate-spin shrink-0" />
+              )}
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'slot' | 'distance' | 'rating')}
@@ -294,67 +450,22 @@ export function RadarPage() {
             })}
           </div>
 
-          {/* RIGHT: Interactive Google-Maps-Style Frame */}
+          {/* RIGHT: Interactive Leaflet Map Frame */}
           <div className="lg:col-span-5 lg:sticky lg:top-20 h-[540px] lg:h-[calc(100vh-140px)]">
             <div className="relative w-full h-full rounded-2xl bg-surface-paper p-2 border border-outline shadow-[0_8px_28px_-4px_rgba(25,31,40,0.06)] overflow-hidden">
               <div className="relative w-full h-full rounded-xl bg-surface-container overflow-hidden">
-                <div
-                  className="absolute inset-0 w-full h-full transition-transform duration-300"
-                  style={{ transform: `scale(${mapZoom})` }}
-                >
-                  <div
-                    className="absolute inset-0 w-full h-full bg-cover bg-center opacity-40"
-                    style={{ backgroundImage: `url('${MAP_BACKGROUND_URL}')` }}
-                  />
-                  <svg
-                    className="w-full h-full opacity-70"
-                    preserveAspectRatio="xMidYMid slice"
-                    viewBox="0 0 800 900"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M 120 720 L 380 430 L 680 180" fill="none" stroke="white" strokeWidth="10" />
-                    <path d="M 280 880 L 460 410 L 610 80" fill="none" stroke="white" strokeWidth="8" />
-                    <path d="M 330 700 L 420 450 L 510 250" fill="none" stroke="white" strokeWidth="6" />
-                    <path d="M 430 220 L 760 350" fill="none" stroke="white" strokeWidth="6" />
-                    <path d="M 220 280 L 340 180 L 420 120" fill="none" stroke="white" strokeWidth="5" />
-                    <path d="M 290 680 L 560 760" fill="none" stroke="white" strokeWidth="6" />
-
-                    {/* User Location */}
-                    <g transform="translate(360, 460)">
-                      <circle cx="0" cy="0" fill="#191F28" fillOpacity="0.12" r="24" />
-                      <circle cx="0" cy="0" fill="#191F28" r="7" stroke="#FFFFFF" strokeWidth="2.5" />
-                    </g>
-                  </svg>
-
-                  {/* Map Pins */}
-                  {filteredShops.map((shop) => {
-                    const isActive = shop.id === activeShop.id;
-                    const leftPct = `${Math.round((shop.mapCoords.x / 800) * 100)}%`;
-                    const topPct = `${Math.round((shop.mapCoords.y / 900) * 100)}%`;
-
-                    return (
-                      <button
-                        key={shop.id}
-                        type="button"
-                        onClick={() => setSelectedShopId(shop.id)}
-                        style={{ left: leftPct, top: topPct }}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                          isActive
-                            ? 'z-20 bg-accent text-white shadow-md scale-105'
-                            : 'z-10 bg-surface-paper text-on-surface border border-outline shadow-sm hover:bg-primary hover:text-white'
-                        }`}
-                      >
-                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        <span>
-                          {shop.name.split(' ')[0]} • {shop.slots[0]?.time}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <ClipperInteractiveMap
+                  pins={mapPins}
+                  selectedPinId={activeShop.id}
+                  onSelectPin={setSelectedShopId}
+                  userLocation={userLocation}
+                  onLocateUser={handleRequestGeolocation}
+                  radiusKm={radiusKm}
+                  defaultZoom={14}
+                />
 
                 {/* Top-left floating pill */}
-                <div className="absolute top-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-paper/95 backdrop-blur-md border border-outline shadow-sm">
+                <div className="absolute top-4 left-4 z-[500] inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-paper/95 backdrop-blur-md border border-outline shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-live animate-pulse" />
                   <span className="text-xs font-medium text-on-surface">
                     Mapa ao vivo • Raio {radiusKm} km
@@ -369,18 +480,21 @@ export function RadarPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.98 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute bottom-4 left-4 z-20 w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3.5 shadow-lg"
+                    className="absolute bottom-4 left-4 z-[500] w-[280px] sm:w-[320px] bg-surface-paper/95 backdrop-blur-md border border-outline rounded-xl p-3.5 shadow-lg"
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <div>
-                        <div className="font-headline font-semibold text-sm text-primary">
+                      <div className="min-w-0">
+                        <div className="font-headline font-semibold text-sm text-primary truncate">
                           {activeShop.name}
                         </div>
-                        <div className="text-xs text-on-surface-variant">
+                        <div className="text-[11px] text-on-surface-variant truncate">
+                          {activeShop.rawAddress || activeShop.address}
+                        </div>
+                        <div className="text-xs text-on-surface-variant truncate mt-0.5">
                           {activeShop.featuredBarber} • {activeShop.featuredSpecialty}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-on-surface">
+                      <span className="inline-flex items-center gap-0.5 text-xs font-medium text-on-surface shrink-0">
                         <Star className="w-3.5 h-3.5 text-accent fill-accent" />
                         {activeShop.rating}
                       </span>
@@ -401,26 +515,6 @@ export function RadarPage() {
                     </div>
                   </motion.div>
                 </AnimatePresence>
-
-                {/* Zoom Controls */}
-                <div className="absolute bottom-4 right-4 z-20 flex flex-col bg-surface-paper/95 backdrop-blur-md border border-outline rounded-lg shadow-sm overflow-hidden divide-y divide-outline">
-                  <button
-                    type="button"
-                    aria-label="Aumentar zoom"
-                    onClick={() => setMapZoom((z) => Math.min(1.3, Number((z + 0.1).toFixed(2))))}
-                    className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Diminuir zoom"
-                    onClick={() => setMapZoom((z) => Math.max(0.9, Number((z - 0.1).toFixed(2))))}
-                    className="w-9 h-9 flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                </div>
               </div>
             </div>
           </div>

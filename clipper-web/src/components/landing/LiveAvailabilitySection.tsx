@@ -67,16 +67,21 @@ export function LiveAvailabilitySection({
 
     const state: CheckoutBookingState = {
       shopId: String(shop.id),
+      numericShopId: shop.id,
       shopName: shop.name,
       shopAddress: shop.address,
+      barberId: shop.primaryBarber.id,
       barberName: shop.primaryBarber.name,
       barberInitials: getInitials(shop.primaryBarber.name),
-      barberBench: 'Bancada #01',
+      barberBench: shop.primaryBarber.bench || 'Bancada #01',
       barberRating:
         shop.primaryBarber.averageRating > 0
           ? shop.primaryBarber.averageRating.toFixed(1)
           : shop.rating,
-      barberCutsCount: shop.primaryBarber.totalReviews || shop.reviewsCount,
+      barberCutsCount:
+        shop.primaryBarber.completedCutsCount ||
+        shop.primaryBarber.totalReviews ||
+        shop.reviewsCount,
       dateLabel: 'Hoje',
       startTime: chosen,
       endTime: addMinutesToTime(chosen, duration),
@@ -85,6 +90,7 @@ export function LiveAvailabilitySection({
       services: [
         {
           id: String(shop.primaryService.id),
+          numericId: shop.primaryService.id,
           name: shop.primaryService.name,
           durationMin: duration,
           price,

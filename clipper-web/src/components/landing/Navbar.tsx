@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { openCommandPalette } from '../layout/CommandPalette';
 
 export function Navbar() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isB2BUser, user } = useAuth();
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-surface/85 backdrop-blur-xl border-b border-outline/70">
@@ -59,14 +59,23 @@ export function Navbar() {
 
           {isAuthenticated && user ? (
             <>
+              {isB2BUser ? (
+                <Link
+                  to="/b2b"
+                  className="text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors hidden sm:inline"
+                >
+                  Painel B2B
+                </Link>
+              ) : (
+                <Link
+                  to="/meus-agendamentos"
+                  className="text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors hidden sm:inline"
+                >
+                  Meus Agendamentos
+                </Link>
+              )}
               <Link
-                to="/meus-agendamentos"
-                className="text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors hidden sm:inline"
-              >
-                Meus Agendamentos
-              </Link>
-              <Link
-                to="/meus-agendamentos"
+                to={isB2BUser ? '/b2b' : '/meus-agendamentos'}
                 title={user.fullName}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-paper border border-outline text-sm font-medium text-on-surface hover:bg-surface-container-low transition-colors"
               >
