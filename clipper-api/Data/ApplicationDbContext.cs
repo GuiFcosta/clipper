@@ -33,27 +33,27 @@ public class ApplicationDbContext(
         // Multi-tenant global query filters for BarberShop-scoped users (BarberShopOwner / Barber).
         // Customers, Admins, and anonymous visitors have CurrentBarberShopId == null, allowing catalog discovery.
         builder.Entity<Barber>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.BarberShopId == CurrentBarberShopId);
 
         builder.Entity<BarberSchedule>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.Barber.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.Barber.BarberShopId == CurrentBarberShopId);
 
         builder.Entity<TimeBlock>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue ||
-                                 (x.BarberShopId.HasValue && x.BarberShopId == CurrentBarberShopId.Value) ||
-                                 (x.Barber != null && x.Barber.BarberShopId == CurrentBarberShopId.Value));
+            .HasQueryFilter(x => CurrentBarberShopId == null ||
+                                 x.BarberShopId == CurrentBarberShopId ||
+                                 (x.Barber != null && x.Barber.BarberShopId == CurrentBarberShopId));
 
         builder.Entity<Service>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.BarberShopId == CurrentBarberShopId);
 
         builder.Entity<Appointment>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.BarberShopId == CurrentBarberShopId);
 
         builder.Entity<Review>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.BarberShopId == CurrentBarberShopId);
 
         builder.Entity<ExternalIntegration>()
-            .HasQueryFilter(x => !CurrentBarberShopId.HasValue || x.BarberShopId == CurrentBarberShopId.Value);
+            .HasQueryFilter(x => CurrentBarberShopId == null || x.BarberShopId == CurrentBarberShopId);
 
         // Configuration for BarberShop entity
         builder.Entity<BarberShop>(entity =>

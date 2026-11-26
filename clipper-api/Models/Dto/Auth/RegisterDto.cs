@@ -39,4 +39,8 @@ public class RegisterDto
     // Optional: BarberShop details for BarberShopOwner role
     public string? BarberShopName { get; set; }
     public string? BarberShopAddress { get; set; }
+    public string? BarberShopNeighborhood { get; set; }
+    public string? BarberShopCity { get; set; }
+    public string? BarberShopLatitude { get; set; }
+    public string? BarberShopLongitude { get; set; }
 }

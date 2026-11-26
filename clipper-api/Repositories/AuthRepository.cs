@@ -403,14 +403,32 @@ public class AuthRepository(
                     break;
 
                 case UserRoles.BarberShopOwner:
+                    var rawAddress = !string.IsNullOrWhiteSpace(dto.BarberShopAddress)
+                        ? dto.BarberShopAddress.Trim()
+                        : "Avenida da Liberdade 110, Lisboa";
+
+                    var (resolvedLat, resolvedLng, resolvedNeighborhood, resolvedCity) =
+                        await Clipper.Api.Common.PortugalGeocoder.ResolveCoordinatesAsync(
+                            rawAddress,
+                            dto.BarberShopLatitude,
+                            dto.BarberShopLongitude,
+                            dto.BarberShopNeighborhood,
+                            dto.BarberShopCity);
+
                     var newShop = new BarberShop
                     {
                         Name = !string.IsNullOrWhiteSpace(dto.BarberShopName)
-                            ? dto.BarberShopName
+                            ? dto.BarberShopName.Trim()
                             : $"{user.FullName}'s Barber Shop",
-                        Address = !string.IsNullOrWhiteSpace(dto.BarberShopAddress)
-                            ? dto.BarberShopAddress
-                            : "Edit the address",
+                        Address = rawAddress.Length > 100 ? rawAddress[..100] : rawAddress,
+                        Neighborhood = !string.IsNullOrWhiteSpace(resolvedNeighborhood)
+                            ? resolvedNeighborhood
+                            : "Centro",
+                        City = !string.IsNullOrWhiteSpace(resolvedCity)
+                            ? resolvedCity
+                            : "Lisboa",
+                        Latitude = resolvedLat,
+                        Longitude = resolvedLng,
                         PhoneNumber = user.PhoneNumber ?? dto.PhoneNumber,
                         Email = user.Email!,
                         Barbers = new List<Barber>()

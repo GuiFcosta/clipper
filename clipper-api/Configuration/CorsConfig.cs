@@ -24,9 +24,13 @@ namespace Clipper.Api.Configuration
                 options.AddPolicy("AllowReactApp",
                     policy =>
                     {
-                        policy.WithOrigins("http://localhost:5173") // <- React app
+                        policy.WithOrigins(
+                                "http://localhost:5173",
+                                "https://localhost:5173",
+                                "http://127.0.0.1:5173") // <- React app
                             .AllowAnyHeader()
-                            .AllowAnyMethod();
+                            .AllowAnyMethod()
+                            .AllowCredentials();
                     });
             });            
 

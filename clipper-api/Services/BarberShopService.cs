@@ -161,41 +161,49 @@ public class BarberShopService(
             var startingPrice = activeServices.Count > 0 ? activeServices.Min(s => s.Price) : 0m;
             var closingFormatted = FormatTimeSpan(shop.ClosingTime, "20:00");
 
-            radarItems.Add(new BarberShopRadarItemDto
-            {
-                Id = shop.Id,
-                Name = shop.Name,
-                Address = shop.Address,
-                Neighborhood = !string.IsNullOrWhiteSpace(shop.Neighborhood) ? shop.Neighborhood : ExtractNeighborhood(shop.Address),
-                City = !string.IsNullOrWhiteSpace(shop.City) ? shop.City : "São Paulo",
-                StyleCategory = ResolveFrontendCategoryKey(shop.StyleCategory, shop.StyleTag),
-                StyleTag = !string.IsNullOrWhiteSpace(shop.StyleTag) ? shop.StyleTag : ResolveDefaultStyleTag(shop.StyleCategory),
-                Bio = !string.IsNullOrWhiteSpace(shop.Description)
-                    ? shop.Description
-                    : (primaryService?.Description ?? "Atendimento com hora marcada, técnica apurada e ambiente pensado para você."),
-                Description = shop.Description,
-                ImageUrl = shop.ImageUrl,
-                GalleryImages = shop.ImageUrls?.ToList() ?? [],
-                OpeningTime = FormatTimeSpan(shop.OpeningTime, "09:00"),
-                ClosingTime = closingFormatted,
-                OpenUntil = closingFormatted,
-                AcceptsPix = shop.AcceptsPix,
-                AcceptsCash = shop.AcceptsCash,
-                AcceptsMbWay = shop.AcceptsMbWay,
-                Latitude = shop.Latitude,
-                Longitude = shop.Longitude,
-                DistanceKm = distanceKm,
-                AverageRating = avgRating,
-                TotalReviews = totalReviews,
-                StartingPrice = startingPrice,
-                NextSlots = upcomingSlots.Take(4).ToList(),
-                TotalAvailableSlotsToday = allShopSlotsToday.Count,
-                AvailableBenches = availableBenchesNow,
-                PrimaryBarberId = primaryBarber?.Id,
-                PrimaryBarberName = primaryBarber?.Name,
-                PrimaryServiceId = primaryService?.Id,
-                PrimaryServiceName = primaryService?.Name
-            });
+                var (resolvedLat, resolvedLng, resolvedNb, resolvedCt) =
+                    await PortugalGeocoder.ResolveCoordinatesAsync(
+                        shop.Address,
+                        shop.Latitude,
+                        shop.Longitude,
+                        shop.Neighborhood,
+                        shop.City);
+
+                radarItems.Add(new BarberShopRadarItemDto
+                {
+                    Id = shop.Id,
+                    Name = shop.Name,
+                    Address = shop.Address,
+                    Neighborhood = !string.IsNullOrWhiteSpace(resolvedNb) ? resolvedNb : ExtractNeighborhood(shop.Address),
+                    City = !string.IsNullOrWhiteSpace(resolvedCt) ? resolvedCt : "Lisboa",
+                    StyleCategory = ResolveFrontendCategoryKey(shop.StyleCategory, shop.StyleTag),
+                    StyleTag = !string.IsNullOrWhiteSpace(shop.StyleTag) ? shop.StyleTag : ResolveDefaultStyleTag(shop.StyleCategory),
+                    Bio = !string.IsNullOrWhiteSpace(shop.Description)
+                        ? shop.Description
+                        : (primaryService?.Description ?? "Atendimento com hora marcada, técnica apurada e ambiente pensado para si."),
+                    Description = shop.Description,
+                    ImageUrl = shop.ImageUrl,
+                    GalleryImages = shop.ImageUrls?.ToList() ?? [],
+                    OpeningTime = FormatTimeSpan(shop.OpeningTime, "09:00"),
+                    ClosingTime = closingFormatted,
+                    OpenUntil = closingFormatted,
+                    AcceptsPix = shop.AcceptsPix,
+                    AcceptsCash = shop.AcceptsCash,
+                    AcceptsMbWay = shop.AcceptsMbWay,
+                    Latitude = resolvedLat,
+                    Longitude = resolvedLng,
+                    DistanceKm = distanceKm,
+                    AverageRating = avgRating,
+                    TotalReviews = totalReviews,
+                    StartingPrice = startingPrice,
+                    NextSlots = upcomingSlots.Take(4).ToList(),
+                    TotalAvailableSlotsToday = allShopSlotsToday.Count,
+                    AvailableBenches = availableBenchesNow,
+                    PrimaryBarberId = primaryBarber?.Id,
+                    PrimaryBarberName = primaryBarber?.Name,
+                    PrimaryServiceId = primaryService?.Id,
+                    PrimaryServiceName = primaryService?.Name
+                });
         }
 
         // Sorting
@@ -270,12 +278,20 @@ public class BarberShopService(
         TimeSpan.TryParse(dto.OpeningTime, out var openTime);
         TimeSpan.TryParse(dto.ClosingTime, out var closeTime);
 
+        var (resolvedLat, resolvedLng, resolvedNb, resolvedCt) =
+            await PortugalGeocoder.ResolveCoordinatesAsync(
+                dto.Address,
+                dto.Latitude,
+                dto.Longitude,
+                dto.Neighborhood,
+                dto.City);
+
         var barberShop = new BarberShop
         {
             Name = dto.Name,
             Address = dto.Address,
-            Neighborhood = !string.IsNullOrWhiteSpace(dto.Neighborhood) ? dto.Neighborhood : ExtractNeighborhood(dto.Address),
-            City = !string.IsNullOrWhiteSpace(dto.City) ? dto.City : "São Paulo",
+            Neighborhood = !string.IsNullOrWhiteSpace(resolvedNb) ? resolvedNb : ExtractNeighborhood(dto.Address),
+            City = !string.IsNullOrWhiteSpace(resolvedCt) ? resolvedCt : "Lisboa",
             PhoneNumber = dto.PhoneNumber,
             Email = dto.Email,
             StyleCategory = styleCat,
@@ -286,8 +302,8 @@ public class BarberShopService(
             AcceptsCash = dto.AcceptsCash,
             AcceptsMbWay = dto.AcceptsMbWay,
             AcceptsPix = dto.AcceptsPix,
-            Latitude = dto.Latitude,
-            Longitude = dto.Longitude,
+            Latitude = resolvedLat,
+            Longitude = resolvedLng,
             ImageUrl = dto.ImageUrl,
             ImageUrls = dto.GalleryImages?.ToList() ?? []
         };
@@ -307,6 +323,8 @@ public class BarberShopService(
         var barberShop = await repository.GetBarberShopById(id);
         if (barberShop == null)
             return Result.Failure(Error.NotFound("BarberShop.NotFound", $"BarberShop with ID {id} was not found."));
+
+        var addressChanged = !string.Equals(barberShop.Address, dto.Address, StringComparison.OrdinalIgnoreCase);
 
         barberShop.Name = dto.Name;
         barberShop.Address = dto.Address;
@@ -339,11 +357,27 @@ public class BarberShopService(
         barberShop.AcceptsMbWay = dto.AcceptsMbWay;
         barberShop.AcceptsPix = dto.AcceptsPix;
 
-        if (!string.IsNullOrWhiteSpace(dto.Latitude))
+        if (!string.IsNullOrWhiteSpace(dto.Latitude) && !string.IsNullOrWhiteSpace(dto.Longitude))
+        {
             barberShop.Latitude = dto.Latitude;
-
-        if (!string.IsNullOrWhiteSpace(dto.Longitude))
             barberShop.Longitude = dto.Longitude;
+        }
+        else if (addressChanged || !PortugalGeocoder.IsValidCoordinate(barberShop.Latitude) || !PortugalGeocoder.IsValidCoordinate(barberShop.Longitude))
+        {
+            var (resolvedLat, resolvedLng, resolvedNb, resolvedCt) =
+                await PortugalGeocoder.ResolveCoordinatesAsync(
+                    dto.Address,
+                    null,
+                    null,
+                    dto.Neighborhood,
+                    dto.City);
+            barberShop.Latitude = resolvedLat;
+            barberShop.Longitude = resolvedLng;
+            if (!string.IsNullOrWhiteSpace(resolvedNb) && string.IsNullOrWhiteSpace(dto.Neighborhood))
+                barberShop.Neighborhood = resolvedNb;
+            if (!string.IsNullOrWhiteSpace(resolvedCt) && string.IsNullOrWhiteSpace(dto.City))
+                barberShop.City = resolvedCt;
+        }
 
         if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
             barberShop.ImageUrl = dto.ImageUrl;

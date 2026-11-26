@@ -111,10 +111,40 @@ namespace Clipper.Api.Migrations
                     b.Property<int>("BarberShopId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("BookingCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("CheckedInAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("FinalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<decimal>("OriginalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PaymentStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PixQrCodePayload")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
@@ -127,17 +157,52 @@ namespace Clipper.Api.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<int>("TotalDurationMinutes")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BarberId");
 
                     b.HasIndex("BarberShopId");
 
+                    b.HasIndex("BookingCode");
+
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("ServiceId");
 
                     b.ToTable("Appointments");
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.AppointmentServiceItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("AppointmentServices");
                 });
 
             modelBuilder.Entity("Clipper.Api.Models.Entities.Barber", b =>
@@ -154,17 +219,40 @@ namespace Clipper.Api.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("ApplicationUserId")
-                        .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
+                    b.Property<string>("AvatarUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<int?>("BarberShopId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Bench")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<decimal>("CommissionPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("InviteExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InviteToken")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -178,8 +266,11 @@ namespace Clipper.Api.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.PrimitiveCollection<string[]>("Specialties")
+                        .HasColumnType("text[]");
 
                     b.HasKey("Id");
 
@@ -231,25 +322,84 @@ namespace Clipper.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AcceptsCash")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AcceptsMbWay")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("AcceptsPix")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Address")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<TimeSpan>("ClosingTime")
+                        .HasColumnType("interval");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.PrimitiveCollection<string[]>("ImageUrls")
+                        .HasColumnType("text[]");
+
+                    b.Property<string>("Latitude")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Longitude")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Neighborhood")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<TimeSpan>("OpeningTime")
+                        .HasColumnType("interval");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<int>("StyleCategory")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("StyleTag")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
 
@@ -265,7 +415,6 @@ namespace Clipper.Api.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ApplicationUserId")
-                        .IsRequired()
                         .HasMaxLength(450)
                         .HasColumnType("character varying(450)");
 
@@ -274,6 +423,9 @@ namespace Clipper.Api.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<bool>("IsGuest")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -281,14 +433,85 @@ namespace Clipper.Api.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)");
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Clients");
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.ExternalIntegration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApiKeyHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ApiKeyPrefix")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("BarberShopId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExternalCalendarId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastSyncedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<bool>("NotifyOnAppointmentCancelled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotifyOnAppointmentCheckedIn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotifyOnAppointmentCreated")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<bool>("SyncExternalAvailability")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("WebhookSecret")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("WebhookUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BarberShopId");
+
+                    b.ToTable("ExternalIntegrations");
                 });
 
             modelBuilder.Entity("Clipper.Api.Models.Entities.RefreshToken", b =>
@@ -387,6 +610,9 @@ namespace Clipper.Api.Migrations
                     b.Property<int>("BarberShopId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("BufferMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -395,13 +621,16 @@ namespace Clipper.Api.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("integer");
 
+                    b.PrimitiveCollection<int[]>("IncludesServiceIds")
+                        .HasColumnType("integer[]");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
@@ -414,7 +643,7 @@ namespace Clipper.Api.Migrations
                     b.ToTable("Services");
                 });
 
-            modelBuilder.Entity("Clipper.Api.Models.Entities.TimeBlock", b =>
+            modelBuilder.Entity("Clipper.Api.Models.Entities.SlotHold", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -425,13 +654,69 @@ namespace Clipper.Api.Migrations
                     b.Property<int>("BarberId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("BarberShopId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerSessionId")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("interval");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HoldToken")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("interval");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BarberId");
+
+                    b.HasIndex("HoldToken")
+                        .IsUnique();
+
+                    b.ToTable("SlotHolds");
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.TimeBlock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BarberId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("BarberShopId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("EndDateTime")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRecurring")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.PrimitiveCollection<int[]>("RecurringDays")
+                        .HasColumnType("integer[]");
 
                     b.Property<DateTime>("StartDateTime")
                         .HasColumnType("timestamp with time zone");
@@ -439,6 +724,8 @@ namespace Clipper.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BarberId");
+
+                    b.HasIndex("BarberShopId");
 
                     b.ToTable("TimeBlocks");
                 });
@@ -610,13 +897,31 @@ namespace Clipper.Api.Migrations
                     b.Navigation("Service");
                 });
 
+            modelBuilder.Entity("Clipper.Api.Models.Entities.AppointmentServiceItem", b =>
+                {
+                    b.HasOne("Clipper.Api.Models.Entities.Appointment", "Appointment")
+                        .WithMany("AppointmentServices")
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Clipper.Api.Models.Entities.Service", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("Clipper.Api.Models.Entities.Barber", b =>
                 {
                     b.HasOne("Clipper.Api.Models.Entities.ApplicationUser", "ApplicationUser")
                         .WithMany()
                         .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Clipper.Api.Models.Entities.BarberShop", "BarberShop")
                         .WithMany("Barbers")
@@ -644,10 +949,20 @@ namespace Clipper.Api.Migrations
                     b.HasOne("Clipper.Api.Models.Entities.ApplicationUser", "ApplicationUser")
                         .WithMany()
                         .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.ExternalIntegration", b =>
+                {
+                    b.HasOne("Clipper.Api.Models.Entities.BarberShop", "BarberShop")
+                        .WithMany()
+                        .HasForeignKey("BarberShopId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ApplicationUser");
+                    b.Navigation("BarberShop");
                 });
 
             modelBuilder.Entity("Clipper.Api.Models.Entities.RefreshToken", b =>
@@ -707,15 +1022,32 @@ namespace Clipper.Api.Migrations
                     b.Navigation("BarberShop");
                 });
 
-            modelBuilder.Entity("Clipper.Api.Models.Entities.TimeBlock", b =>
+            modelBuilder.Entity("Clipper.Api.Models.Entities.SlotHold", b =>
                 {
                     b.HasOne("Clipper.Api.Models.Entities.Barber", "Barber")
-                        .WithMany("TimeBlocks")
+                        .WithMany()
                         .HasForeignKey("BarberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Barber");
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.TimeBlock", b =>
+                {
+                    b.HasOne("Clipper.Api.Models.Entities.Barber", "Barber")
+                        .WithMany("TimeBlocks")
+                        .HasForeignKey("BarberId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Clipper.Api.Models.Entities.BarberShop", "BarberShop")
+                        .WithMany()
+                        .HasForeignKey("BarberShopId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Barber");
+
+                    b.Navigation("BarberShop");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -767,6 +1099,11 @@ namespace Clipper.Api.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Clipper.Api.Models.Entities.Appointment", b =>
+                {
+                    b.Navigation("AppointmentServices");
                 });
 
             modelBuilder.Entity("Clipper.Api.Models.Entities.Barber", b =>
